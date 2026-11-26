@@ -197,6 +197,11 @@
     var box = document.getElementById('title-missions');
     if (!box) return;
     box.innerHTML = '';
+    // 2026-11-26 사용자 결정: 학생은 임무를 고르지 않고 [시작하기] → 연습(튜토리얼) → 첫 번째 임무 … 순서대로 간다.
+    // 임무 고르기는 검토·테스트용으로만 — 주소 끝에 ?pick=1(또는 테스트의 window.__DR_PICK)일 때만 보인다
+    var pick = !!window.__DR_PICK || /[?&]pick=1(&|$)/.test(location.search);
+    box.hidden = !pick;
+    if (!pick) return;
     box.appendChild(el('span', { class: 'title-missions-label', text: '임무 고르기' }));
     box.appendChild(practiceCard());
     var next = nextUp();

@@ -1,5 +1,22 @@
 # CLAUDE.md — 「데이터 러너: 끊어진 도시」(data) 인수인계
 
+## ★지금 상태 (2026-11-10, 손맛·성능·첫 로딩 + 4 임무 개인정보 수정)
+- **스와이프 즉시 반응**(`js/input.js tracker`): 손가락이 swipeMin(30px)을 넘는 순간 레인 이동(전엔 뗄 때), 한 번 밀기 = 한 칸. 단위 `input.test`(tracker 3) · `touch-browser`(떼기 전에 옮겨짐 — 브라우저가 touchmove를 프레임에 묶어 보내므로 waitForFunction).
+- **화면 카드 성능**(`js/run-feedback.js`): 같은 그림은 data URL을 한 번만 만든다(`urlOf`, canvas → WeakMap) + 출발 뒤 3초 안에 코스 카드 그림을 미리 만든다(`warm`, 6ms씩 나눠서, 오염된 캔버스면 그만둠 — 플래그 없는 file://) + 카드 배치를 폭 쓰기 → 높이 읽기 → 자리 쓰기 세 묶음으로(강제 배치 계산 1번) + 구역 칸·HUD 글자는 바뀔 때만 쓰기(`run3d updateHud`). 계측(헤드리스 m2 25초, PC 바쁨): update 평균 10.5 → 5.0ms, p95 50 → 31ms. 계측 스크립트는 세션 임시 폴더라 없음 — 다시 재려면 RunFeedback.create의 update를 감싸서.
+- **첫 로딩**: 초상 11장 PNG → webp q90(3.1 → 0.9MB, `ui-story.js` 경로, 원본 PNG는 .gitignore), index.html에 시작 화면 배경 4장 `<link rel=preload>`(전엔 스크립트가 다 실행된 1.6초 뒤에야 받기 시작), 카드 사진 미리 받기(0.7MB)는 window load 뒤로. 배포 주소 10Mbps 계측(고치기 전): 조작 가능 1.6초 · 다 받음 4.7초 · 3.45MB. 고친 뒤 재계측은 아직.
+- **4 임무 개인정보(교사 플레이: "개인정보가 없는데 있다고 한다")**: 원인 = 이름 칸이 읽히지 않는 흘림 획이라 이름으로 안 보였고, 이름 카드가 2장인데 한 장만 가리면 같은 말로 또 막았다.
+  - `cardart.js nameLine(c, seed, o, variant)` = '이름' + **또렷한 손글씨 이름**(`art.name` 문자열 — m4 '이신지'·'고지인', 손글씨 글꼴 서브셋에 있는 글자로만 지을 것). 가림 상자 그대로.
+  - 임무별 문구 `mission.privacy.text` + `DR.Privacy.text(mission, key)`(없는 키는 공통 TEXT). m4 = 답안지·학생 이름. 쓰는 곳 app.askSupervisor·ui-inspect(안내·'가릴 개인정보 없음').
+  - `Privacy.check` → `{ ok, reason, open, handled }`. 일부만 가리고 내면 첫 줄이 `blockMore`("… 아직 n장 더 있어", 어느 카드인지는 말 안 함).
+  - 가리기: 누르는 즉시 검수 체크포인트 저장(새로고침에도 남음) · 같은 카드를 0.45초 안에 다시 누른 것은 무시(더블 클릭이 새로 그린 '되돌리기'에 떨어져 풀리던 것) · 한 번 가린 카드 id는 `state.privCaught`에서 뺀다(나중에 빼도 "가렸으면 살려 쓸 수 있었어" 안 뜸).
+  - `ui-inspect numOf` = id의 마지막 숫자 묶음(보충 카드 's1_c5' → 5, 전엔 15라 달릴 때와 검수에서 그림 변형·사진이 달랐다).
+  - 독립 추적(다른 에이전트, node 재현): 정상 경로에서 개인정보 카드가 없는데 막거나 masked가 사라지는 로직 버그는 없음. 가방·코스 카드를 그리는 곳은 모두 `Cards.artId`.
+- **'데이트' → 'date'**(사용자): `labelExtra` date의 글자·짧은 글자, x_date 결과 문장.
+- 테스트: 단위 356 · 브라우저(한 번에 하나) touch·lanes·glitch·supplement·lost·tutorial·fire·zones·keys·readability·runner·play(오전, 손맛·성능 수정 뒤) + title·portraits·boot·bridge·cardart·flow·hero·runner·tutorial·privacy·m4·supplement(오후, 전부 반영 뒤) 통과. privacy-browser에 부분 가림·즉시 저장·더블 클릭(m4) 추가, 스크린샷 `_shot-privacy-partial-m4-1280`·`_shot-privacy-zoom-m4-1280`.
+- **남긴 것**: 검수 격자 썸네일(48칸)에서는 이름이 뭉개져 보임(크게 보기에서만 또렷) · 이름표를 고친 개인정보 카드는 '고침' 배지(오른쪽 위)가 이름 칸을 덮을 수 있음 · m4에 남은 "사진" 낱말(ui-inspect 326줄 근처 '엉뚱한 사진', judge.js 오염 안내, ui-common 도움말) · `Stream.build`에 빈 `focusCounts: {}`를 주면 첫 판 코스가 됨(지금은 닿지 않음) · 플래그 없는 file://에서 사진 카드는 캔버스가 오염돼 그림을 못 내보냄(전부터, 배포 주소는 해당 없음).
+- 미확인: 실기기 스와이프 체감, 학교 PC 프레임, 실제 주소 로딩 재계측, 이름이 실제 학생과 겹치는지(교사 확인).
+- 다음: 사용자 제안 '퍼펙트 러너' 황금 배지(임무별, 피파 골드 카드 느낌 — 타이밍·무충돌만 칭찬, "많이 담기" 보상 금지) 설계부터.
+
 ## ★지금 상태 (2026-11-09, 문장 다듬기 29줄 — humanize-korean)
 - 학생 화면 문장(JS 문자열 중 한글 12자 이상 완결 문장, `legacy-flood`·tests·tools 제외) **397줄** 추출 → 진단·윤문·원문 대조(정밀 경로) → 30줄 후보 중 29줄 적용. D0021 타이틀 봇 "이름표 하나, 사진 한 장이 AI의 판단이 돼."는 바뀐 문장이 'AI가 사진 한 장만 보고 판단'으로 읽혀 원문 유지.
 - 규칙(사용자 결정): **쉼표 유지**, 줄마다 말투 유지(-어요 / 반말 대사 / -다체 / 시스템 경보 합쇼체), 서사 복선("이상한 건 빼자", 선배 "지워져")·교육 대구·"목적 밖이야" 4줄·"N 임무" 표기는 손대지 않음.
@@ -231,6 +248,48 @@
 - 3·4 임무 완성(2026-11-02). 남은 것: 레이스 고스트(나중에 얹는 선택 층). 1 임무 결과를 컨베이어식으로 바꿀지는 2 임무를 해 본 뒤 결정(설계 §2).
 - 인물 디자인(다른 팀과 맞추기)·완성 일러스트는 외부 조건.
 
+## ★지금 상태 (2026-11-10 밤, 외부 리뷰 6건 반영 — 검토 문서 `D:\Works\ethicity-data\review.md`, README 「외부 리뷰 반영」)
+> ⚠️ 이 절만 파일 맨 아래에 있다(작업 지시가 "맨 아래에 덧붙이기"). 위쪽 ★ 절들은 최신이 위. 확정 결정(3D 러너·개인정보 보호 우선·첫 제출 전 필요 장수 비공개·이름표 기준 집계·제한된 보충 횟수·실패 포함 완결)은 그대로.
+- **① 더블클릭(file://, 보안 플래그 없음)에서 사진 카드**(a8413ea): 파일에서 읽은 사진은 캔버스를 오염시켜 `toDataURL`·`getImageData`(지지직 rgb)·3D 카드 텍스처(`texSubImage2D`)가 모두 SecurityError — 검수뿐 아니라 **브리핑(장면 그림)·달리기(화면 카드 0장, 매 프레임 예외)도 멈췄다**(프로브로 확인). 그래서 "캔버스를 그대로 붙이기"로는 3D 카드를 못 살려, 뿌리에서 고침:
+  - `cardart.js clean(im)` = 그 사진이 캔버스를 오염시키나(1×1에 그려 읽어 봄, 사진마다 한 번). `photoReady` = 다 읽힘 + 오염 없음 → **오염된 사진은 아예 안 쓴다**(= 어떤 카드 캔버스도 오염되지 않음, 화면 쪽 `toDataURL` 20여 곳은 그대로).
+  - 오염이면 `loadEmbedded()`가 `assets/cards/photos-embedded.js`(사진 56장 data URL, 약 1MB — **그때만** `<script>`로 읽음, 배포 주소·플래그 넣은 테스트는 안 읽음)의 `DR.PhotoData`로 `photoImgs`를 바꾼다. 못 읽으면 사진 없이 Canvas 그림(사진이 아직 안 온 것과 같은 길). `DR.CardArt.photoMode()` = 'file' | 'loading' | 'embedded' | 'canvas', `photosReady()`는 바꾸는 중이면 false. 테스트 훅 `window.__DR_PHOTO_EMBED`(없는 이름 → 'canvas').
+  - **사진(webp)을 바꾸면 `node assets/cards/embed-photos.mjs`**(data 폴더에서) — 안 하면 단위 `photos-embedded.test`가 실패(바이트 비교 + 도구 출력과 같은지 + cardart의 사진 id가 다 들어 있는지). 선례 = `assets/models/hero-*.js`(3D 텍스처를 data로 담음).
+  - `run-feedback warm()`의 try/catch는 그대로 둠(이제 닿지 않는 안전망).
+- **② 가방 변경 즉시 저장**(079afcb): `ui-inspect saveBag(bag)` — 빼기·되돌리기·이름표 고치기·"?" 설명표·가리기 뒤 지금 화면('inspect' | 'prep') 체크포인트를 다시 저장. 크게 보기에서 바꾼 것은 `zoomer`에 넘기는 rerender가 저장. 연습·튜토리얼은 저장 안 함(`st.practice`·mission 'tutorial'). ⚠️ 보충 준비에서 다시 들어오면 `resume`이 **고친 가방으로 다시 판정**해 '놓친 장면' 목록이 정리한 만큼 달라진다(전엔 준비 화면에 들어올 때의 가방).
+- **③ 임무 뒤 활동 이어하기**(51a4eb4): 저장 선택 필드 `ending = { mission, step, city, peer, compare }` — step 0 챕터 끝 앞(1~3 임무 마지막 대화 / 4 임무 재연결) · 1~3 챕터 끝 단계 · 4 챕터 끝 뒤. `DR.Save.ending/setEnding/endingDone`. **게임 결과 완료(records.cleared + mission:null)는 예전 그대로**라 옛 저장은 그대로 읽히고, 옛 코드는 ending을 모른 채 '다음 임무부터'. 새 체크포인트·`finish`·`clear`는 ending을 버린다(다른 진행을 시작).
+  - `app.js finishMission` = 기록까지 → `runEnding(m, e)` = 뒤 활동(끝낸 직후·`resumeEnding` 같은 길, 기록을 다시 쓰지 않음 → 완료 기록·도시 칸 중복 없음). 본 도시 복구는 `city: null`로(다시 안 뜸). 요약 줄은 이제 기록(`rec.firstFails·supplements·fixedLabels`)에서, 4 임무 비교 줄은 `ending.compare`에서.
+  - **뒤 활동 완료 = 임무 완료 화면의 [타이틀로]·[다음 임무로]를 누를 때**(`endingDone`). 그 전에 나가면 타이틀 "이어하기 · 첫 번째 임무 · 임무 마무리부터" → 마무리 대화 + 완료 화면을 다시 본다(4 임무 토론 질문·비교표 포함). 완료 화면에서 탭을 닫는 학생은 다음에 한 번 더 누르게 된다 — 거슬리면 `toOutro`에서 바로 `endingDone`하도록 바꾸면 됨(그 대신 다시 보기 없음).
+  - `ui-chapter chapter(m, { step, onStep }, done)` — 앞 단계 답이 없으면 그 단계로 물러남. `ui-shell endingUp()` = 기록이 남은 임무의 ending만(깨진 값 무시).
+- **④ 4 임무 비교표**(869b8f2): `grade-compare` kind **'worse'**(처음 맞음 → 마지막 틀림). 3장 자리 = changed + worse(둘 다 있으면 worse 최소 1장) → still → control. worse 원인 줄 = **마지막 판정의 원인**(`failedScenes(finalJudged)`) → 줄어든 조합("또박또박 쓴 답안 4장 → 0장")·새로 섞인 이름표 틀린 카드(`sourceGrow`). 처음엔 다 맞았어도 worse가 있으면 줄을 냄(`firstAllOk`는 사실 그대로, 화면은 `rows.length`로 판단). 열 이름 '개선 후 판정' → **'마지막 판정'**.
+- **⑤ 크게 보기 포커스**(47ad783): `zoomer` — Tab·Shift+Tab 창 안 순환(키 방식, 대화 창과 같음 — 화면을 다시 그릴 때마다 새로 붙이는 div라 `<dialog>`로 안 바꿈) + 배경(화면의 다른 자식) `inert`. 닫기·Esc·바깥 → 열었던 카드 `.bag-open`으로 포커스(화면이 넘어가며 닫는 `zoom.close()`는 안 건드림). 창 안 버튼으로 다시 그릴 때 `rerender(sel)` = 같은 버튼에 포커스.
+- **⑥ 저장 실패 안내**(1feaa77): `ui-chapter save()`가 결과를 돌려줌 → 성공만 '저장했어', 실패 "저장하지 못했어. 지금 이 탭에만 남아 있어."(`.ch-saved.is-fail` 노랑). 고르기 단계는 실패했을 때만 `#ch-save-fail` 한 줄. 입력·다음·마치기는 안 막음.
+- **테스트**: 단위 **371**(356 + photos-embedded 3 · grade-compare 4 · ending 8) · 브라우저 새 파일 `bare-browser`(플래그 없음: 1~3 임무 브리핑 → 달리기 화면 카드 → 검수 썸네일 → 크게 보기 → 가리기 화소 → 1 임무 결과·보충 준비 / 연습 실기 미션 안내 / 담은 파일 없음 → Canvas 그림)·`review-browser`(②~⑥, `node tests/review-browser.mjs 3`처럼 하나만). `browser.mjs openGame({ bare: true })`. 돌린 것(한 번에 하나, 모두 통과): bare · review(2·3·4·5·6 따로) · privacy · m4 · chapter · supplement · cardart · flow · playtest · m2. **안 돌린 것**: 나머지 25개(bgm·boot·bridge·city·exam·fakes·fire·glitch·hero·indoor·keys·lanes·lost·m1·m3·play·polish·portraits·readability·run·runner·title·touch·tutorial·zones) — 다음에 `run-all` 한 번.
+- ⚠️ PC가 바쁘면 달리기 뒤 검수가 뜨는 데 10초 넘게 걸린다(플래그 유무와 무관) — 새 테스트의 대기는 30~60초로 넉넉히.
+- ⚠️ 줄 끝이 CRLF인 파일이 있다(js/ui-inspect·save·judge·conveyor·catch·showdown·run3d·run-scenery·ui-common). 글자 바꾸기로 고칠 때 LF 기준 글이 안 맞는다(Git Bash의 grep·cat -A는 \r을 안 보여 줌).
+- 스크린샷: `_shot-bare-run-m1-1280`·`_shot-bare-zoom-masked-m1-1280`·`_shot-bare-inspect-m1-1280`·`_shot-bare-fallback-m1-1280`·`_shot-review-compare-worse-1280`·`_shot-review-zoom-focus-1280`·`_shot-review-save-fail-1280`.
+- **미확인**: 실제 더블클릭(헤드 있는 Edge·Chrome — 헤드리스 Edge로만 봄), 다른 브라우저(Firefox·Safari)의 file://, 실제 배포 주소(http — 플래그 넣은 테스트와 같은 '오염 없음' 길이라 코드상 변화 없음), 스크린리더 낭독, 실기기, 4 임무 결판 뒤 동기 카드가 걸린 보충 준비에서의 즉시 저장(코드 길은 같음), 3 임무 뒤 활동 이어하기(정체 공개 대화 — 1·4 임무만 브라우저로 봄), 새 문장(교사 검수).
+- **배포 사본(`D:\Works\ethicity-data`)에 아직 안 옮김** — 바뀐 12(README.md, css/style.css, js/app·cardart·grade-compare·save·ui-chapter·ui-grade·ui-inspect·ui-shell.js, tests/browser.mjs·grade-compare.test.mjs) + 새 6(assets/cards/embed-photos.mjs·photos-embedded.js, tests/bare-browser.mjs·ending.test.mjs·photos-embedded.test.mjs·review-browser.mjs). 삭제 없음. **photos-embedded.js가 빠지면 더블클릭 실행은 Canvas 그림으로 뜬다.**
+- 참고(안 고침): 범례(`ui-common legend` borderLeft 5px)·구역 표지(`.zone-sign`)에 왼쪽 색 띠가 남아 있다.
+
+## ★지금 상태 (2026-11-11, 새 그림 4장 — 학생 초상 + 1·2 임무 도입·마무리 장면 그림)
+> 이 절도 맨 아래에 덧붙였다(지시가 "덧붙이기"). 커밋 e9efc02(그림·도구) · 96db894(코드 연결) · b7b1078(테스트) — **push 안 함**.
+- **원본**: 사용자가 말한 `assets/_incoming/`은 배포 사본(`D:\Works\ethicity-data\assets\_incoming\`)에만 있었다 → 원본 워크트리 `data/assets/_incoming/`으로 **복사**해 작업(배포 사본은 안 건드림). `.gitignore`에 `assets/_incoming/`. 학생 2장 = 1024² RGBA **실제 알파**(모서리 알파 0 → 배경 지우기 필요 없었음), 장면 2장 = 1536×1024 RGB.
+- **가공 도구** `tools/story-art.mjs`(data 폴더에서 `node tools/story-art.mjs [--compare]`, sharp는 `D:/Works/sih26/node_modules` 것 — `SHARP_MODULE`로 바꿈). 게임 의존성 추가 없음.
+  - **학생 초상** `assets/characters/student-portraits.webp` 1024×256(기본·걱정·기본·기본), q90·알파 q100, 56.5KB. 기준 = `courier-portraits.webp` 1칸의 불투명 영역을 **재서**(x 12~243 가운데 128 · y 6~249 높이 244) 학생 원본(x 116~899 가운데 508 · y 100~1023 높이 924)을 비율 0.2641로 — 원본 창 left 23·top 77·한 변 970(아래 23px 투명으로 넓힘) → 결과 칸 x 24~231 가운데 128 · **y 6~249**(기준과 같음). 두 표정은 같은 창. 한 변을 반올림(969)하면 아래 잘림이 한 줄 내려가서(250) 올림. 배경이 투명이 아닌 원본이 오면 도구가 멈춘다(배경 지우기는 안 만듦).
+  - **장면** `assets/story/m1-lostfound.webp`(277.8KB) · `m2-sorting.webp`(324.7KB) 1600×900 q85. 자른 범위 = 원본 y **40~904**(m1) · **56~920**(m2) — 가운데(80~944)가 아니라 위로 올림: m1은 학생 머리 위 여유(건너뛰기 버튼)·천장 CCTV 통째·바지 밑단에서 끊김, m2는 왼쪽 직원 모자(y 85) 위 여유. 값은 도구의 `SCENES`.
+- **코드**: `ui-story.js` SHEETS `student: ['student', 2]`·SHEET_NAMES `student: '학생'`(이제 도형 초상 인물 없음) · `m1.js` 학생 첫 줄 `face: 'worried'`(결과 화면 "이제 우산 칸에 떠요!"는 그대로 = 기본 칸).
+  - **대화 배경 = 배열 단위 기본값**: 임무 `story.introBg`·`outroBg`(m1·m2만) → `app.js withBg(lines, bg)`가 줄마다 `bg`를 붙임(`Object.assign({ bg }, l)` = 줄의 bg 우선, 기본값이 없으면 배열 그대로). 쓰는 곳 = `startMission`(도입)·`runEnding toOutro`(마무리). 3 임무 `reveal.bg`·4 임무 `after.bg`와 같은 방식이라 `dialogue()`의 `setBg`는 그대로(같은 경로면 아무것도 안 함 → 줄 사이 깜빡임 없음). 마무리 앞의 선배 대화(`story.senior`)·의뢰인 줄에는 그림 없음(지시가 intro·outro만).
+  - `dialogue()`에 한 줄: 그림 `onerror` → `has-bg`를 내림(전엔 그림은 안 보여도 대화창이 왼쪽으로 붙은 채였다). 그림은 원래 `opacity: 0`이라 깨진 그림 표시는 안 보인다.
+  - `css/style.css`: `@media (max-width: 899px) { .story-bg[src$="m2-sorting.webp"] { object-position: 98% 50%; } }` — 수거봇이 그림 오른쪽 끝(73~98%)이라 좁은 화면에서 90%면 머리 오른쪽 19%가 잘렸다. 넓은 화면은 90% 그대로(98%로 하면 1148×977에서 건전지가 잘림).
+- **재 본 결과**(story-bg-browser, 그림 안 비율 좌표 → 화면 좌표):
+  - 1148×977·1280×800: m1 학생 얼굴·분홍 우산·모니터, m2 건전지·수거봇 머리 모두 화면 안, 대화창·건너뛰기와 겹침 0(도입 전 줄·마무리 전 줄). 1148×977의 m2는 건전지가 왼쪽 끝에서 16px, 수거봇 등 바구니 오른쪽 31px(수거봇의 7%)이 화면 밖 — 이 비율에서는 둘이 한 화면에 다 안 들어간다(그림 폭의 67% vs 화면 66%).
+  - **390×844: 그림의 오른쪽 26%만 보인다** → 학생 얼굴(m1)·수거봇(m2)은 온전히 보이고 안 가림, **분홍 우산·모니터·건전지는 화면 밖**(가려진 게 아니라 `object-fit: cover`로 잘림 — 얼굴과 우산이 그림 폭의 50%에 걸쳐 있어 세로 화면에 같이 넣을 수 없다). 수거봇 다리는 대화창 뒤(최대 24%). 고치려면 좁은 화면만 그림을 위쪽 띠로(`contain`) 보여 주는 식의 배치 변경 — 3·4 임무 모습이 같이 바뀌므로 사용자 결정.
+- **테스트**: 단위 **376**(371 + `story-art.test` 5: 시트 규격·SHEETS, 학생 표정, introBg·outroBg 파일·1600×900·400KB, 3·4 임무엔 기본 배경 없음, `_incoming` 미참조) · 브라우저(한 번에 하나, 잠금): `story-bg-browser`(새로 — m1·m2 × 3화면: 도입·마무리 내내 그림 요소·on·has-bg 유지(MutationObserver), 핵심 요소 가림 계산, 학생 초상 틀 = 다른 인물과 같은 자리·크기(72·288) / extra: 줄의 bg 우선·3 임무 도입엔 그림 없음·없는 그림 = 그림 없는 배치. `node tests/story-bg-browser.mjs m1|m2|extra`) · `portraits-browser`(학생 칸) · `m3-browser`(첫 실행은 달리기 뒤 검수 15초 시간 초과 = 예전부터의 바쁜 PC 증상, 혼자 다시 → 통과) · `flow-browser` · `m4-browser`(4 임무 결판·해커의 이후 배경 그대로) 통과. 스크린샷 `_shot-story-bg-m1|m2-intro|intro-long|outro-1148|1280|390`·`_shot-story-bg-missing-1280`·`_shot-portraits-student-*`·`_shot-student-compare`(기준 칸과 나란히, 어두운·밝은 바탕).
+- 눈으로 본 것: 비교 그림(머리 크기·위 여백·아래 잘림이 courier·grader와 같은 줄, 테두리 띠 없음 — 6배 확대 어두운·초록 바탕), 장면 webp 2장, 스크린샷 m1 도입 1280·1148·390(첫 줄·긴 줄)·마무리 1280, m2 도입 1280·긴 줄 1148·390·마무리 390, 그림 없음 1280, 3 임무 정체 공개 1280.
+- **미확인**: 실기기(휴대폰·태블릿 가로), 다른 화면 비율(16:9보다 넓은 화면은 위아래가 잘림 — 안 재 봄), 위에 적지 않은 스크린샷(1·2 임무 마무리 나머지 화면 크기 등)은 프로브 숫자만, 4 임무 배경은 m4-browser 통과로만(스크린샷 안 봄), 움직임 줄이기, 느린 회선에서 첫 줄에 그림이 늦게 뜨는 정도(미리 받기 안 함).
+- 참고: 1 임무 마무리 대화(감독관 2줄)에도 같은 그림이라 **문제가 풀린 뒤에도 걱정하는 학생·펼친 우산만 뜬 모니터**가 깔린다(지시대로). 거슬리면 `outroBg`만 지우면 됨.
+- **배포 사본(`D:\Works\ethicity-data`)에 아직 안 옮김** — 새 5(assets/characters/student-portraits.webp, assets/story/m1-lostfound.webp·m2-sorting.webp, tests/story-art.test.mjs·story-bg-browser.mjs) + 바뀐 8(.gitignore, assets/characters/README.md, css/style.css, js/app.js·ui-story.js, missions/m1.js·m2.js, tests/portraits-browser.mjs). `tools/story-art.mjs`는 관례대로 배포 사본에 안 올림(이번엔 원본 저장소에는 커밋함 — 다시 돌릴 수 있게). 배포 사본의 `assets/_incoming/`은 그대로 있다(그쪽 .gitignore에도 같은 줄이 들어가야 안 올라감).
+
 ## ★지금 상태 (2026-11-12, 플레이테스트 수정 2차 — 배포본 · 온유 · 1280×800 · 연습 ~ 2 임무)
 > 이 절도 맨 아래에 덧붙였다. 임무 규칙(카드 수·필요 장수·가방·판정)과 저장 구조(`ethicity.data.save`)는 그대로. **push·배포 안 함**(배포 사본 `D:\Works\ethicity-data`도 안 건드림). 검사 = `tests/playtest2-browser.mjs`(T 타이틀 · P 한 판 · N 좁은 화면, `ONLY=T node tests/playtest2-browser.mjs`).
 - 스크린샷(눈으로 본 것): `_shot-playtest2-title-1280·390`, `-practice-briefing-1280`, `-exam-inspect-1280·390`, `-m1-briefing-1280`, `-m1-block-kind-1280`, `-m1-look-1280`, `-m1-zoom-remove-1280`, `-m1-result-1280`, `-m1-outro-1280`, `-m2-stop-1280`, `-m2-result-S2-1280`, `-m2-result-390`, `-m4-outro-1280`. 안 본 것: `-title-1148`, `-m1-conveyor-1280`, `-m1-inspect-thumbs-1280`, `-chapter-request/concept-1280`, `-m1-result-390`(프로브 숫자만).
@@ -255,6 +314,11 @@
   - 범례·구역 표지의 왼쪽 색 띠는 여전히 그대로(전부터).
 - **배포 사본에 아직 안 옮김** — 바뀐 28(README.md, css/style.css, js/app·cardart·privacy·result-line·title-scene·ui-chapter·ui-conveyor·ui-exam·ui-inspect·ui-result·ui-shell·ui-story.js, missions/m1·m2·m3·m4·tutorial.js, tests 9개: chapter.test·chapter-browser·m4-browser·playtest-browser·privacy-browser·privacy.test·result-line.test·review-browser·story-art.test) + 새 3(assets/story/practice-shelter.webp·m2-emergency-stop.webp, tests/playtest2-browser.mjs). `tools/story-art.mjs`는 관례대로 배포 사본에 안 올림.
 
+## ★ 2026-11-17 push·배포 — 팀 origin/data 8b6b5ec · 배포 사본 ethicity-data main 9001fd2
+- 11-16 탭 번쩍임 수정(style.css `#screen-story` 탭 표시 색 끔, 오프닝 손가락 커서 제거 + touch-browser 검사)을 커밋(8b6b5ec)한 뒤 11-14 5커밋과 함께 push.
+- 배포 동기화: `git diff --binary 975a23b 8b6b5ec --relative=data -- data` → 배포 사본에서 `git apply --binary`(경로 치환 없음). 배포 사본 index·css·js·missions·vendor·fonts = 8b6b5ec와 같음(줄끝 무시). **다음 배포 동기화 기준 = 8b6b5ec.**
+- 확인: 단위 409/0 · touch-browser PASS · 로컬 http 첫 화면 1280·844×390 오류 0(1280의 /favicon.ico 404만 — favicon 선언 없음, 예전부터). 미확인: 실기기 탭 번쩍임 사라짐.
+
 ## ★ 2026-11-24 1 임무 플레이테스트 수정(배포본 1148×977) — 원본 data 커밋 · 배포 사본 커밋, **push 안 함**
 > 판정 숫자(bag 30·need 3·counts·fakeLimit·보충 6칸·2번)·코스(`Stream.build`, rareWallGap·keepFakesLate)·hideShapes·needRevealed 전 비공개·[가리기] 모든 카드·세이브 `ethicity.data.save` v:1·컨베이어·챕터 끝 선택지 id·도시 복구 순서·그림 파일은 그대로.
 - **장면별 학생 반응**(P0-1·2): `m1.story.sceneClient = { S1|S2|S3: { pass, fail } }` + `sceneKept`. `DR.ResultLine.sceneClient(mission, scene, r, passedBefore)` → 그 장면 화면에만(`ui-result`), 마지막 장면에 다른 장면 이야기 없음. 바로 앞 제출에서 이미 통과한 장면은 대사 없이 "이 물건은 지난번 제출 때 이미 목록에 떴다." m1의 `clientPass·clientFail`은 없앰(2~4 임무는 sceneClient가 없어 예전처럼 마지막 장면에 clientPass/Fail).
@@ -267,3 +331,11 @@
 - **문구·작은 것**(P2): 완료 요약 "다시 골라 맞힘"(모든 임무, `ui-chapter TEXT.sumRightAgain`) · 정답 "거절한다"(이유는 피드백) · 승인 전 요약(`mission.supervisorRecap` — m1만, `ui-inspect recapBox`, 필요 수는 첫 결과 뒤) + [브리핑 사진 다시 보기](`DR.UI.briefScenes` 모달) · 문장 틀 "___을(를)"(모든 임무 — 2~4 임무도 사용자 결정으로 같은 날 맞춤) · 도움말 `mission.help.judge·privacy`(m1) · 보충 준비 `#prep-why`(모든 임무) · 타이틀 날아오는 카드 = 주인공 허리 높이(72%)로 거의 수평, ≤650px 카드 44px.
 - 테스트: 단위 **462**(+ `m1-story.test` 13 — 사용자 재현 = 기본 시드 코스 앞 30장) · 브라우저 새 `pt1124-browser`(S 재현 순서 · P 보류 사다리 · T 타이틀 카드 비행 내내 머리와 안 겹침, `ONLY=S|P|T`). 바뀐 기대값: lost·chapter·playtest2(보류 사다리·장면 그림 비율)·portraits·privacy·m2(firstFails.missing)·chapter.test·story-art.test.
 - 참고: 기본 시드 1101 코스에서 희귀 카드 = 접힌 우산 13~26% · 열린 지갑 48~66% · 뒷면 스마트폰 81~95%, 카드를 다 잡으면 가방은 74.1% 지점에서 참(뒷면 스마트폰 0장). 코스 순서 변경은 사용자 결정 대기.
+
+## ★ 2026-11-26 결승 축하 별 — 솟는 "도착" 표지판 뺌 (미커밋 · 배포 사본 안 옮김)
+- 사용자: "finish가 하나 더 나와서 이상함, 원한 건 캐릭터 위에 별이 팡팡팡". 게이트 "도착" 뒤에 솟던 두 번째 "도착" 표지판(2026-11-12)을 없애고 주인공 머리 위 별 세 번(`config.finish.stars`, `run3d beginStars/updateStars`, 테스트 훅 `DR.Run.stars()`). `js/finish-banner.js`·그 테스트 2개 삭제, index.html script 줄 삭제. 끝맺음 시간·게이트 흐려짐·페이드 글 "도착 · 가방 n/m"은 그대로.
+- 검사: 단위 454(표지판 8건 빠짐) · `finish-stars-browser` 통과(1280·390 세 번 터짐·HP 0 없음·움직임 줄이기 별 셋). 스크린샷 1280 한 장만 눈으로 봄. 미확인: 실제 속도감·효과음 세 번이 과한지, 4 임무(4레인) 화면, 실기기, 나머지 브라우저 테스트.
+- 불꽃 그림 시안(fal.ai nano-banana 4장, 게임 미반영): `D:\Works\_workspace\fire-drafts\fire-drafts.png` — A 만화풍·B 글리치·C 플라스마·D 로우폴리. 사용자 선택 대기.
+- **불꽃 그림 = 데이터 글리치 불**(사용자가 시안 B 선택): `tools/fire-art.mjs`(원본 `art-source/fire-glitch.png` → 검정 배경 지움 → 256×384 webp → `assets/fx/fire-glitch.js`의 `DR.fireArt.src` data URL, index.html에서 run3d.js 앞). `run3d fireTexture()` = 한 판에 텍스처 하나를 모든 불꽃이 같이 씀(NearestFilter), 그림을 못 읽으면 예전 Canvas 불꽃. 0.5초마다 0.1초 옆으로 살짝 밀림(움직임 줄이기면 없음). 크기·판정·경고 줄무늬 그대로. 테스트 훅 `DR.Run.fireArt()`, 브라우저 `fire-art-browser`(1280·390·플래그 없는 file://) + 기존 `fire-browser` 통과. 스크린샷은 멀리 있는 불꽃 한 장만 봄 — 가까이 왔을 때 모습·분홍 노이즈 벽과 헷갈리는지는 미확인.
+- **타이틀 = 임무 고르기 없음**(사용자: "테스트용으로 단원별로 푼 것, 이제 튜토리얼부터"): `ui-shell renderMissionPick`이 `?pick=1`(또는 테스트의 `window.__DR_PICK`)일 때만 카드를 그린다 → 학생은 [시작하기] → 연습 → 첫 번째 임무 … 순서. 이어하기·"N 번째 임무부터 이어하기"·처음부터는 그대로, `?start=m2` 디버그 진입도 그대로. `tests/browser.mjs openGame`은 기본으로 `__DR_PICK`을 켠다(기존 테스트 그대로) — 학생 화면은 `noPick: true`(`title-linear-browser`). 튜토리얼을 끝낸 적 있으면 [시작하기]가 여전히 "튜토리얼부터 / 튜토리얼 건너뛰기"를 묻는다(안 바꿈).
+- 이날 돌린 것: 단위 454 · 브라우저 finish-stars·fire-art·fire·title·title-linear. 나머지 브라우저 테스트는 안 돌림.
