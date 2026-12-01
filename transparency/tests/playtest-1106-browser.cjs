@@ -56,8 +56,8 @@ async function caseRun(p,k,vp,wrong){
   await p.locator(`[data-act="judge"][data-id="${pick}"]`).click();
   const r=await p.evaluate(()=>({right:[...document.querySelectorAll('.stamp-right')].map(b=>b.innerText),mine:[...document.querySelectorAll('.stamp-mine')].map(b=>b.innerText),rb:document.querySelector('.stamp-right')&&getComputedStyle(document.querySelector('.stamp-right')).borderStyle,mb:document.querySelector('.stamp-mine')&&getComputedStyle(document.querySelector('.stamp-mine')).borderStyle,head:document.querySelector('.again-head')?.innerText||'',fb:document.querySelector('.judge .finding').innerText}));
   assert.equal(r.right.length,1);assert.match(r.right[0],/✓ 정답/);
-  // 사건 5(혼자): 피드백은 '기록과 맞춰 보면: …' 한 줄(틀리면 끝에 '정리: …'), '다시 보자' 머리말 없음
-  if(wrong){assert.match(r.mine[0],/내 선택/);assert.equal(r.mb,'dashed');assert.equal(r.rb,'solid');assert.equal(r.head,c.solo?'':'다시 보자');assert.ok(r.fb.includes(c.solo?j.sum:j.wrong),'피드백 본문 그대로');if(c.solo)assert.match(r.fb,/정리: 자료/);if(i===0)await p.screenshot({path:path.join(shotDir,`_t1106-wrong-${k}-${vp}.png`)});}
+  // 사건 5(혼자): 피드백은 '기록과 맞춰 보면: …' 한 줄(틀리면 끝에 '정답: …'), '정리하면' 머리말 없음
+  if(wrong){assert.match(r.mine[0],/내 선택/);assert.equal(r.mb,'dashed');assert.equal(r.rb,'solid');assert.equal(r.head,c.solo?'':'정리하면');assert.ok(r.fb.includes(c.solo?j.sum:j.wrong),'피드백 본문 그대로');if(c.solo)assert.match(r.fb,/정답: 자료/);if(i===0)await p.screenshot({path:path.join(shotDir,`_t1106-wrong-${k}-${vp}.png`)});}
   else{assert.equal(r.mine.length,0);assert.equal(r.head,'');assert.ok(r.fb.startsWith(c.solo?'기록과 맞춰 보면: ':'맞아,'));}
   if(i<2)await p.locator('[data-act="judge-next"]').click();
  }
@@ -99,7 +99,7 @@ async function caseRun(p,k,vp,wrong){
    await seed(p,old);
    assert.match(await p.locator('.judge-head').innerText(),/3\/3/);assert.ok(await p.locator('.visual .evidence-photo').isVisible(),'이어하기에서도 근거 자료(비교 사진)');assert.equal(await p.locator('.compare-labels span').first().innerText(),'등록된 사진');
    await p.screenshot({path:path.join(shotDir,'_t1106-compare-1280.png')});
-   const s=await state(p);assert.equal(s.version,8);assert.deepEqual(Object.keys(s).sort(),Object.keys(base).sort(),'저장 구조 그대로');ok('version 8 이어하기');await ctx.close();}
+   const s=await state(p);assert.equal(s.version,9);assert.deepEqual(Object.keys(s).sort(),Object.keys(base).sort(),'저장 구조 그대로');ok('version 9 이어하기');await ctx.close();}
   // 후속 조사 카드·집계 기준
   {const ctx=await browser.newContext({viewport:{width:1280,height:800},reducedMotion:'reduce'}),p=throughTitle(await ctx.newPage());await p.goto(url);
    await seed(p,stateAt('photo','follow'));

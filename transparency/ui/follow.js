@@ -22,7 +22,7 @@
   const fs=S.state.follows[k];
   const m=E.followMarks[k];
   const done=m.ids.filter(id=>fs.marks[id]).length;
-  return `<p class="hint">${done}/${m.ids.length} ${unit}.</p>`;
+  return `<p class="hint">${done}/${m.ids.length}${unit}.</p>`; // ‘0/6장 골랐어.’(수와 단위는 붙여 쓴다, 2026-12-02)
  }
  function followBody(k){
   const f=D.cases[k].follow;

@@ -100,7 +100,8 @@ function play(opts,script){
   if(m.peek)peek();
   notice(m);if(m.peek)peek();if(m.wobble)wobble();
   act('next');if(m.wobble)wobble();
-  if(m.write){g.input('fake','q1','입력칸이 아닌 곳');rec('input-fake');g.input('reflect','q1',m.write+' 첫째 '+k);rec('input-q1');if(m.write2){g.input('reflect','q2',m.write2);rec('input-q2');g.input('reflect','q2','');rec('input-q2-empty');}
+  // 서술 칸은 사건마다 하나(2026-12-02, D.reflect.keep): 보이는 칸에 쓰고, 고쳐 쓰고, 비웠다가 다시 쓴다.
+  if(m.write){const q=D.reflect.keep[k],first=m.write+' 첫째 '+k;g.input('fake','q1','입력칸이 아닌 곳');rec('input-fake');g.input('reflect',q,first);rec('input-'+q);if(m.write2){g.input('reflect',q,m.write2);rec('input-'+q+'-again');g.input('reflect',q,'');rec('input-'+q+'-empty');g.input('reflect',q,first);rec('input-'+q+'-back');}
    if(m.rerender){act('back');act('next',undefined,'reflect-again');}}
   if(m.peek)peek();
   if(m.save)saves[m.save+':'+k]=g.stored();
@@ -129,7 +130,7 @@ const SCENARIOS={
   g.windowEvent('beforeprint');rec('beforeprint');g.windowEvent('afterprint');rec('afterprint');
   act('print');g.windowEvent('beforeprint');g.windowEvent('afterprint');rec('print-done');
   peek();
-  act('revisit',{scene:E.sceneOf('writing','reflect')});g.input('reflect','q1','고친 서술');rec('input-fix');act('to-report',{case:'writing'});
+  act('revisit',{scene:E.sceneOf('writing','reflect')});g.input('reflect',g.D.reflect.keep.writing,'고친 서술');rec('input-fix');act('to-report',{case:'writing'});
   act('revisit',{scene:E.sceneOf('share','reflect')});act('next',undefined,'next-from-revisit');act('next');
   act('revisit',{scene:E.END});g.input('note','','');rec('input-note-empty');act('back');act('to-report',{case:'share'});
   act('notebook');act('revisit',{scene:E.sceneOf('face','choose')});act('choose',{id:'crowd'});

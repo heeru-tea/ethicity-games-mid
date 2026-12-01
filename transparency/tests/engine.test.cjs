@@ -57,10 +57,10 @@ test('case 4 hook: asking the 구청 at least one question opens the check; ques
  assert.deepEqual(E.reduce(at(E.sceneOf('share','hook')),{type:'ask',id:'who'}).asked,[],'only on the case 4 hook');
  assert.equal(E.canAdvance(at(E.sceneOf('share','hook'))),true,'case 5 has no question gate');
 });
-test('cases 4 and 5: records, choices, judgments (each stamp once), follow-up marks',()=>{
+test('cases 4 and 5: records, choices, judgments, follow-up marks',()=>{
  assert.deepEqual(E.checks.camp,['camp-page','camp-results','camp-criteria','camp-bus']);assert.deepEqual(E.checks.share,['share-log','share-photo','share-compare']);
  assert.deepEqual(E.choices.camp,['loud','accurate','quiet']);assert.deepEqual(E.choices.share,['keep','tag','explain']);
- assert.deepEqual(E.answers.camp,['unknown','different','confirmed']);assert.deepEqual(E.answers.share,['different','confirmed','unknown']);
+ assert.deepEqual(E.answers.camp,['unknown','different','confirmed']);assert.deepEqual(E.answers.share,['different','different','unknown']);
  assert.equal(E.followAnswers.camp,'different');assert.equal(E.followAnswers.share,'confirmed');
  assert.deepEqual(E.followMarks.camp,{ids:['office','appeal'],values:['found']});assert.deepEqual(E.followMarks.share,{ids:['dm','post','board'],values:['open']});
  // 사건 4 한 바퀴: 질문 → 자료 셋 → 판단 셋 → 선택 → 후속 조사 → 미리 알리기 → 생각 정리 → 사건 5
@@ -148,8 +148,12 @@ test('restart: clears progress; name/학번 erased by default, kept only when as
  const kept=E.restart(s,{keepReporter:true});assert.deepEqual(kept,{...E.initial(),reporter:{name:'하늘',number:'10203'}},'only reporter kept');
  assert.notEqual(kept.reporter,s.reporter,'copied, not shared');assert.deepEqual(E.restore(JSON.stringify(kept)),kept,'kept reporter survives save/restore');
 });
-test('each case has three judgments and each stamp is the answer exactly once',()=>{
- for(const k of E.CASES){assert.equal(E.answers[k].length,3);assert.deepEqual([...E.answers[k]].sort(),[...E.stamps].sort(),k);}
+// 2026-12-02 플레이 검토 4: 사건마다 세 답이 한 번씩이면 마지막 문항이 소거로 풀린다 — 한 답이 두 번 나오는 사건이 있어야 한다(사건 1은 세 갈래를 한 번씩 보여 준다).
+test('each case has three judgments; answers are mixed so the last one cannot be solved by elimination',()=>{
+ for(const k of E.CASES){assert.equal(E.answers[k].length,3);assert.ok(E.answers[k].every(a=>E.stamps.includes(a)),k);}
+ assert.deepEqual(E.answers.photo,['confirmed','different','unknown']);assert.deepEqual(E.answers.writing,['unknown','unknown','different']);assert.deepEqual(E.answers.share,['different','different','unknown']);
+ assert.ok(E.CASES.filter(k=>new Set(E.answers[k]).size<3).length>=2,'two cases repeat a stamp');
+ for(const s of E.stamps)assert.ok(E.CASES.some(k=>E.answers[k].includes(s)),s+' still used');
  assert.ok(E.CASES.length*3+Object.keys(E.followAnswers).length>=12);
 });
 test('check step needs every record and all three judgments before choosing',()=>{
@@ -248,7 +252,7 @@ test('review 2: photo sentences with range words (만·모두·늘·다) agree w
  assert.equal(P.follow.question,'다른 사진에서도 담이가 잘릴까?');
  const NUM=['영','한','두','세','네','다섯','여섯'];
  assert.equal(P.follow.judge.right,`맞아, 자료와 달라. 담이는 ${NUM[cutIn]} 장에서 잘렸지만 ${NUM[shownIn]} 장에서는 나왔고, 다른 친구들도 잘렸어.`);
- assert.equal(P.follow.judge.wrong,`세어 본 결과를 다시 봐. 담이는 ${NUM[shownIn]} 장에서 나왔고, 루루는 ${NUM[counts[LULU]]} 장에서 잘렸어.`);
+ assert.equal(P.follow.judge.wrong,`세어 보면 담이는 ${NUM[shownIn]} 장에서 나왔고, 루루는 ${NUM[counts[LULU]]} 장에서 잘렸어.`);
  assert.ok(counts[TORI]>0);
  // 결과 화면의 상태 글: 자동 사진에는 담이 얼굴이 없다
  assert.equal(P.choose.options[0].status,'게시판: 담이 얼굴이 빠진 사진');assert.ok(E.cutFaces(E.outcome({cases:{photo:{final:'auto'}}},'photo').rect).includes(DAMI));

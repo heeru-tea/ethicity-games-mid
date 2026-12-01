@@ -53,38 +53,39 @@ test('review 6: the write box limits, counts and saves in one unit; text over th
  const MAX=E.TEXT_MAX;
  for(const [name,v] of Object.entries(SAMPLES)){
   const g=open('photo','reflect'),R=g.D.reflect,fill=s=>s.replace('{max}',MAX);
-  for(const id of ['reflect-q1','reflect-q2'])assert.equal(boxAttrs(g,id).maxlength,String(MAX),'입력칸 제한 = 저장 상한');
+  // 서술 칸은 사건마다 하나(2026-12-02): 사진 사건은 ②만, 비어 있는 ①은 보이지 않는다
+  assert.equal(boxAttrs(g,'reflect-q2').maxlength,String(MAX),'입력칸 제한 = 저장 상한');assert.equal(boxAttrs(g,'reflect-q1'),undefined,'one box per case');
   assert.ok(g.app.innerHTML.includes(fill(R.limit)),'상한을 미리 알린다');assert.match(fill(R.limit),/4000자/);
-  const r=g.input('reflect','q1',v),want=E.clipText(v);
+  const r=g.input('reflect','q2',v),want=E.clipText(v);
   assert.equal(r.value,want,name+': 화면에 남은 글');
-  assert.equal(g.state().reflections.photo.q1,want,name+': 상태');
-  assert.equal(JSON.parse(g.stored()).reflections.photo.q1,want,name+': 저장');
+  assert.equal(g.state().reflections.photo.q2,want,name+': 상태');
+  assert.equal(JSON.parse(g.stored()).reflections.photo.q2,want,name+': 저장');
   assert.equal(r.count,want.length+'자',name+': 글자 수 표시는 저장 단위와 같다');
   assert.equal(r.limit,want!==v?fill(R.over):want.length>=MAX?fill(R.full):'',name+': 상한 안내');
   // 다시 열기(재방문): 저장된 것으로 새로 열면 입력칸 글·글자 수가 같다
   const g2=enter(createGame({storage:{[KEY]:g.stored()}}));
-  assert.equal(boxText(g2,'reflect-q1'),want,name+': 다시 열었을 때');
+  assert.equal(boxText(g2,'reflect-q2'),want,name+': 다시 열었을 때');
   assert.ok(g2.app.innerHTML.includes(`<span class="count-n">${want.length}자</span>`),name+': 다시 열었을 때 글자 수');
   assert.equal(g2.app.innerHTML.includes('>'+fill(R.full)+'<'),want.length>=MAX,name+': 다시 열었을 때 꽉 찼다는 안내');
   // 같은 화면을 다시 그려도(이전 → 다음) 같다
-  g.click('back');g.click('next');assert.equal(boxText(g,'reflect-q1'),want,name+': 다시 그린 뒤');
+  g.click('back');g.click('next');assert.equal(boxText(g,'reflect-q2'),want,name+': 다시 그린 뒤');
  }
  // 줄이면 안내가 사라진다
  const g=open('photo','reflect');
- assert.notEqual(g.input('reflect','q1','가'.repeat(4001)).limit,'');assert.equal(g.input('reflect','q1','가'.repeat(3990)).limit,'');
+ assert.notEqual(g.input('reflect','q2','가'.repeat(4001)).limit,'');assert.equal(g.input('reflect','q2','가'.repeat(3990)).limit,'');
  // 입력기(한글 조합) 중에는 입력칸 글을 건드리지 않고, 조합이 끝나면 맞춘다. 저장은 늘 상한 안.
  const over='가'.repeat(4001);
  let r=g.input('reflect','q2',over,{composing:true});assert.equal(r.value,over,'조합 중에는 그대로');assert.equal(g.state().reflections.photo.q2.length,4000);
  r=g.input('reflect','q2',over,{type:'compositionend'});assert.equal(r.value,'가'.repeat(4000));assert.equal(r.limit,g.D.reflect.over.replace('{max}',MAX));assert.equal(g.state().reflections.photo.q2,r.value);
  // 넘치게 붙여 넣으려는 순간(beforeinput): 브라우저가 잘라 넣기 전에 알린다
- const g3=open('photo','reflect');g3.input('reflect','q1','가'.repeat(3990));
- r=g3.input('reflect','q1','가'.repeat(3990),{type:'beforeinput',inputType:'insertFromPaste',data:'나'.repeat(30)});assert.equal(r.limit,g3.D.reflect.over.replace('{max}',MAX),'붙여넣기가 넘칠 때');
- r=g3.input('reflect','q1','가'.repeat(3990)+'나'.repeat(10));assert.equal(r.limit,g3.D.reflect.over.replace('{max}',MAX),'브라우저가 잘라 넣은 직후에도 안내가 남는다');
- r=g3.input('reflect','q1','가'.repeat(3990)+'나'.repeat(9));assert.equal(r.limit,'','지우면 사라진다');
- r=g3.input('reflect','q1','가'.repeat(100),{type:'beforeinput',inputType:'insertFromPaste',data:'나'.repeat(30)});assert.equal(r.limit,'','안 넘치면 조용히');
+ const g3=open('photo','reflect');g3.input('reflect','q2','가'.repeat(3990));
+ r=g3.input('reflect','q2','가'.repeat(3990),{type:'beforeinput',inputType:'insertFromPaste',data:'나'.repeat(30)});assert.equal(r.limit,g3.D.reflect.over.replace('{max}',MAX),'붙여넣기가 넘칠 때');
+ r=g3.input('reflect','q2','가'.repeat(3990)+'나'.repeat(10));assert.equal(r.limit,g3.D.reflect.over.replace('{max}',MAX),'브라우저가 잘라 넣은 직후에도 안내가 남는다');
+ r=g3.input('reflect','q2','가'.repeat(3990)+'나'.repeat(9));assert.equal(r.limit,'','지우면 사라진다');
+ r=g3.input('reflect','q2','가'.repeat(100),{type:'beforeinput',inputType:'insertFromPaste',data:'나'.repeat(30)});assert.equal(r.limit,'','안 넘치면 조용히');
  // 꽉 찬 칸에 더 넣으려다 막힌 뒤(입력 이벤트 없이 끝남), 글을 크게 줄인 다음 입력에는 ‘빠졌다’가 남지 않는다
- g3.input('reflect','q1','가'.repeat(4000));r=g3.input('reflect','q1','가'.repeat(4000),{type:'beforeinput',inputType:'insertText',data:'나'});assert.equal(r.limit,g3.D.reflect.over.replace('{max}',MAX));
- r=g3.input('reflect','q1','가'.repeat(200));assert.equal(r.limit,'','줄인 뒤에는 조용히');
+ g3.input('reflect','q2','가'.repeat(4000));r=g3.input('reflect','q2','가'.repeat(4000),{type:'beforeinput',inputType:'insertText',data:'나'});assert.equal(r.limit,g3.D.reflect.over.replace('{max}',MAX));
+ r=g3.input('reflect','q2','가'.repeat(200));assert.equal(r.limit,'','줄인 뒤에는 조용히');
  // 마지막 서술 칸도 같다
  const e=open('share','reflect');e.click('next');assert.equal(E.stepOf(e.state().scene),'end');
  assert.equal(boxAttrs(e,'final-note').maxlength,String(MAX));
@@ -250,7 +251,7 @@ const cls=(g,c)=>parseTags(g.app.innerHTML,'button').filter(b=>(b.class||'').spl
 test('request 1·8: public-page cells never carry the .blank class; one blank cell marks only itself, both are needed to confirm the record',()=>{
  const g=open('camp','check');g.click('item',{id:'camp-page'});
  const cells=()=>parseTags(g.app.innerHTML,'button').filter(b=>b['data-act']==='cell');
- assert.equal(cells().length,5);assert.ok(cells().every(b=>!b.class.split(' ').includes('blank')),'no .blank on buttons');
+ assert.equal(cells().length,6);assert.ok(cells().every(b=>!b.class.split(' ').includes('blank')),'no .blank on buttons');
  assert.deepEqual(cells().filter(b=>b.class.includes('is-empty')).map(b=>b['data-id']),['office','appeal']);
  const marks=()=>(g.app.innerHTML.match(/<mark>/g)||[]).length,tags=()=>(g.app.innerHTML.match(/class="cell-tag"/g)||[]).length;
  g.click('cell',{id:'use'});assert.match(text(g.app.innerHTML),/이 칸은 적혀 있어\./);assert.equal(marks(),0);
@@ -377,7 +378,7 @@ test('old saves: a version 6 save from before this change resumes on screen — 
  v6.version=6;v6.evidence=v6.evidence.filter(id=>id!=='camp-bus');v6.follows.share.judgment='different';v6.reflections.camp={q1:'기준표를 보고',q2:''};v6.reporter={name:'하늘',number:'10203'};
  const g=createGame({storage:{[KEY]:JSON.stringify(v6)}});assert.match(text(g.app.innerHTML),/이어하기/);assert.match(text(g.app.innerHTML),/나의 조사 보고서부터/);
  g.click('start');const s=st(g);
- assert.equal(s.version,8);assert.equal(E.stepOf(s.scene),'report');assert.equal(s.completed,true);assert.deepEqual(s.judgments.camp,['unknown','different','legacy']);assert.equal(s.follows.share.judgment,'legacy');
+ assert.equal(s.version,9);assert.equal(E.stepOf(s.scene),'report');assert.equal(s.completed,true);assert.deepEqual(s.judgments.camp,['unknown','different','legacy']);assert.equal(s.follows.share.judgment,'legacy');
  assert.ok(s.evidence.includes('camp-bus'));assert.deepEqual(s.reflections.camp,{q1:'기준표를 보고',q2:''});assert.deepEqual(s.reporter,{name:'하늘',number:'10203'});
  assert.match(g.app.innerHTML,/3\. “솔숲마을 신청자들은 지난 프로그램 참여 횟수가 적어, 이 항목에서 받은 점수도 낮았어\.”<\/p><p class="v-pick"><span class="v-none">이전 저장에서 넘어와 아직 안 함/);
  g.click('notebook');const nb=g.snap().modalBody;assert.match(nb,/남은 판단 해 보기/);assert.match(nb,/후속 조사 해 보기/);
@@ -469,18 +470,20 @@ test('request 6: case 4 — a short 구청 notice with three blanks and an overs
 });
 test('request 6: case 5 (alone) — the 냥스타 notice; ‘#AI그림’ alone is not enough without the real sky; tags only, the clash reason stays, one-line verdict',()=>{
  const C=D.cases.share,g=open('share','notice');let h=g.app.innerHTML;
- assert.ok(h.includes('<h1 tabindex="-1">냥스타 홍보문 초안, 어디를 고칠까?</h1>'));assert.match(h,/<p class="line plain">알리는 건 벌이 아니야\./);
- assert.equal(paperOf(h).text,'처음 초안 · 냥스타 홍보문 · 루루 이번 주 토요일, 뒷산에서 만나요! 밤하늘 관찰 모임 AI로 만든 부분: (비어 있음) 토요일에 이 그림처럼 보일 거예요. 덧붙일 것: (비어 있음)');
+ assert.ok(h.includes('<h1 tabindex="-1">다음 홍보물 초안, 어디를 고칠까?</h1>'));assert.match(h,/<p class="line plain">알리는 건 벌이 아니야\./);
+ assert.equal(paperOf(h).text,'처음 초안 · 다음 모임 냥스타 홍보문 · 루루 다음 달 둘째 토요일, 뒷산에서 만나요! 밤하늘 관찰 모임 AI로 만든 부분: (비어 있음) 토요일에 이 그림처럼 보일 거예요. 덧붙일 것: (비어 있음)');
+ // 사건 5 화면만 ‘홍보문’(2026-12-02): 버튼과 그 버튼을 인용하는 안내
+ assert.match(h,/칸마다 알맞은 문장을 골라 홍보문을 고쳐 봐\. 모든 칸을 고르면 ‘고친 홍보문 붙이기’를 눌러\./);assert.ok(parseTags(h,'button').some(b=>b['data-act']==='notice-post'),'post button');assert.match(h,/>고친 홍보문 붙이기<\/button>/);
  assert.ok(opt(h,'more','blank'));assert.match(h,/data-value="blank" role="radio" aria-checked="false"><span class="pick-dot" aria-hidden="true"><\/span><span>덧붙이지 않기<\/span>/);
  for(const [id,o] of [['ai','share-tag'],['sky','keep'],['more','share-settings']])g.click('notice-slot',{id,value:o});g.click('notice-post');h=g.app.innerHTML;
  assert.deepEqual(fbOf(h,'ai'),{cls:'fb-ok',tag:'✓ AI로 만든 부분',say:''},'alone: tag only');
- assert.deepEqual(fbOf(h,'sky'),{cls:'fb-again',tag:'! 실제 하늘 · 다시 보기',say:''});
+ assert.deepEqual(fbOf(h,'sky'),{cls:'fb-again',tag:'! 실제 하늘 · 다시 보기',say:C.notice.fix.why['sky:keep']},'wrong slot: one reason line (2026-12-02)');
  assert.deepEqual(fbOf(h,'more'),{cls:'fb-again',tag:'! 덧붙일 것 · 다시 보기',say:C.notice.cards.find(c=>c.id==='share-settings').clash},'the clash reason stays');
  assert.match(h,/<div class="finding again notice-verdict" role="status"><p><strong>고칠 점이 있어<\/strong> · 다시 볼 칸: 실제 하늘, 덧붙일 것\.<\/p><\/div>/);
  assert.equal((h.match(/class="line moa"/g)||[]).length,0,'still no 모아 lines');
  g.click('notice-slot',{id:'sky',value:'share-real'});g.click('notice-slot',{id:'more',value:'blank'});g.click('notice-post');h=g.app.innerHTML;
- assert.match(h,/<p><strong>다 맞았어\.<\/strong><\/p>/);assert.equal(paperOf(h).text,'냥스타 홍보문 · 루루 이번 주 토요일, 뒷산에서 만나요! 밤하늘 관찰 모임 #AI그림 지난 모임 때 뒷산에서는 은하수가 거의 안 보였어요.');
- g.click('next');g.click('notebook');assert.match(textOf(g.snap().modalBody),/고친 안내문 이번 주 토요일, 뒷산에서 만나요! 밤하늘 관찰 모임 #AI그림 지난 모임 때 뒷산에서는 은하수가 거의 안 보였어요\. 판정: 다 맞음/);
+ assert.match(h,/<p><strong>다 맞았어\.<\/strong><\/p>/);assert.equal(paperOf(h).text,'다음 모임 냥스타 홍보문 · 루루 다음 달 둘째 토요일, 뒷산에서 만나요! 밤하늘 관찰 모임 #AI그림 지난 모임 때 뒷산에서는 은하수가 거의 안 보였어요.');
+ g.click('next');g.click('notebook');assert.match(textOf(g.snap().modalBody),/고친 안내문 다음 달 둘째 토요일, 뒷산에서 만나요! 밤하늘 관찰 모임 #AI그림 지난 모임 때 뒷산에서는 은하수가 거의 안 보였어요\. 판정: 다 맞음/);
 });
 test('request 6 and old saves: a case 4/5 notice posted by card picking before this change shows as ‘이전 방식으로 작성한 안내문’ and stays card-style on its screen',()=>{
  const fin=JSON.parse(JSON.stringify(E.reduce(E.reduce(stateAt('share','reflect'),{type:'next'}),{type:'next'})));
@@ -693,7 +696,7 @@ test('review 2026-11-14 [3][11]: the fix screens tell keyboard users to use the 
 });
 // [12] 사건 5 판단 1과 ‘실제 하늘’ 문장은 지난 모임 한 번(10월 11일)의 기록이 말하는 만큼만
 test('review 2026-11-14 [12]: case 5 judgment 1 and the ‘실제 하늘’ option speak only of the last meeting the record covers; answers unchanged',()=>{
- const SH=D.cases.share;assert.deepEqual(E.answers.share,['different','confirmed','unknown']);assert.deepEqual(E.noticeSlots.share[1].ok,['share-real']);
+ const SH=D.cases.share;assert.deepEqual(E.answers.share,['different','different','unknown']);assert.deepEqual(E.noticeSlots.share[1].ok,['share-real']);
  assert.match(SH.judges[0].text,/^지난 모임 때도 /);assert.match(SH.notice.cards.find(c=>c.id==='share-real').text,/^지난 모임 때 .*안 보였어요\.$/);
  assert.equal(SH.photos.lines.filter(l=>/월 \d+일/.test(l.text)).length,1,'the record is one meeting');
 });

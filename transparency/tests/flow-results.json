@@ -7,7 +7,7 @@
    "clicks": 139,
    "reportRight": 20,
    "reportAgain": 0,
-   "reportNotWritten": 6,
+   "reportNotWritten": 1,
    "choices": {
     "photo": {
      "first": "all",
@@ -38,7 +38,7 @@
     ],
     "writing": [
      "unknown",
-     "confirmed",
+     "unknown",
      "different"
     ],
     "face": [
@@ -53,7 +53,7 @@
     ],
     "share": [
      "different",
-     "confirmed",
+     "different",
      "unknown"
     ]
    },
@@ -70,9 +70,9 @@
    "viewport": "390x844",
    "judgments": 20,
    "clicks": 170,
-   "reportRight": 7,
-   "reportAgain": 13,
-   "reportNotWritten": 11,
+   "reportRight": 5,
+   "reportAgain": 15,
+   "reportNotWritten": 6,
    "choices": {
     "photo": {
      "first": "auto",
@@ -136,10 +136,10 @@
    "webFont": ".body 400 Pretendard-Regular (웹 글꼴) · header .brand 800 Pretendard-ExtraBold (웹 글꼴) · loaded 400,700,800"
   },
   {
-   "phoneNotice": "before posting / after: photo 844/1301px, writing 844/1386px, face 875/1564px, camp 1299/1808px, share 1183/1596px (viewport 844) · first screen (cards bottom / post button bottom): photo 546/604px, writing 546/604px, face 646/704px"
+   "phoneNotice": "before posting / after: photo 844/1303px, writing 844/1388px, face 877/1589px, camp 1301/1810px, share 1185/1598px (viewport 844) · first screen (cards bottom / post button bottom): photo 548/606px, writing 548/606px, face 648/706px"
   },
   {
-   "saveResume": "mid-check and mid-judgment and mid-follow reload keep progress; rechoose keeps first; notebook lists judgments; reset clears only this game (version 8)"
+   "saveResume": "mid-check and mid-judgment and mid-follow reload keep progress; rechoose keeps first; notebook lists judgments; reset clears only this game (version 9)"
   },
   {
    "resetReporter": "reset dialog checkbox 이름과 학번도 지우기 checked by default → erased; unchecked → name/number kept, progress cleared, survives reload"
@@ -163,10 +163,10 @@
    "v5Migration": "version 5 completed save → new case 4 hook (resume notice, old question dropped), cases 1~3 kept; play case 4 (quiet) and case 5 (tag) → ending → report with 5 cases"
   },
   {
-   "noticeLayout": "desktop1280: page 1264px / viewport 800px, first card top 400, post button bottom 981, next bottom 1168 (feedback shown)"
+   "noticeLayout": "desktop1280: page 1290px / viewport 800px, first card top 402, post button bottom 1006, next bottom 1193 (feedback shown)"
   },
   {
-   "noticeLayoutStart": "desktop1280: before posting page 910px / viewport 800px, post button bottom 752"
+   "noticeLayoutStart": "desktop1280: before posting page 912px / viewport 800px, post button bottom 754"
   },
   {
    "printPdf": "some empty: 3 pages (A4, 15mm)"
@@ -175,22 +175,22 @@
    "printPdf": "all 200+ chars, longest notices: 4 pages (A4, 15mm)"
   },
   {
-   "reportEdit": "desktop1280: reflection autosave+reload, report → 서술 고치기 → 보고서, print title 투명성_보고서_하늘_2026-11-14 restored on afterprint"
+   "reportEdit": "desktop1280: reflection autosave+reload, report → 서술 고치기 → 보고서, print title 투명성_보고서_하늘_2026-12-02 restored on afterprint"
   },
   {
-   "noticeLayout": "phone: page 1621px / viewport 844px, first card top 388, post button bottom 1130, next bottom 1317 (feedback shown)"
+   "noticeLayout": "phone: page 1646px / viewport 844px, first card top 390, post button bottom 1156, next bottom 1343 (feedback shown)"
   },
   {
-   "noticeLayoutStart": "phone: before posting page 932px / viewport 844px, post button bottom 761"
+   "noticeLayoutStart": "phone: before posting page 934px / viewport 844px, post button bottom 763"
   },
   {
-   "reportEdit": "phone: reflection autosave+reload, report → 서술 고치기 → 보고서, print title 투명성_보고서_하늘_2026-11-14 restored on afterprint"
+   "reportEdit": "phone: reflection autosave+reload, report → 서술 고치기 → 보고서, print title 투명성_보고서_하늘_2026-12-02 restored on afterprint"
   },
   {
-   "feedback2": "1366px: name tags + alt, portraits, 자료 header, scrollY 22→22 after third region"
+   "feedback2": "1366px: name tags + alt, portraits, 자료 header, scrollY 24→24 after third region"
   },
   {
-   "feedback2": "390px: name tags + alt, portraits, 자료 header, scrollY 145→145 after third region"
+   "feedback2": "390px: name tags + alt, portraits, 자료 header, scrollY 147→147 after third region"
   },
   {
    "newArt": "missing → fallback pictures (corridor, repair shop, old poses); .webp preferred over .png; on disk now: assets/s04/bg-newsroom.webp, assets/s04/moa-reporter.webp, assets/s04/dami-letter.webp, assets/s04/clerk-newspaper.webp, assets/s05/bg-observatory-hill.webp, assets/s05/moa-phone.webp, assets/s05/lulu-phone.webp, assets/s05/bami-phone.webp, assets/s05/galaxy-ai.webp, assets/s05/hill-real-photo.webp"
@@ -239,7 +239,7 @@
    "chars": 311,
    "buttons": 10,
    "overflow": false,
-   "pageHeight": 845,
+   "pageHeight": 847,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -247,10 +247,10 @@
   {
    "viewport": "1366x768",
    "screen": "photo-check-done",
-   "chars": 368,
+   "chars": 357,
    "buttons": 8,
    "overflow": false,
-   "pageHeight": 924,
+   "pageHeight": 926,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -294,7 +294,7 @@
    "chars": 378,
    "buttons": 2,
    "overflow": false,
-   "pageHeight": 1058,
+   "pageHeight": 1060,
    "questionInView": true,
    "firstActionInView": false,
    "codes": []
@@ -305,7 +305,7 @@
    "chars": 248,
    "buttons": 6,
    "overflow": false,
-   "pageHeight": 774,
+   "pageHeight": 776,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -316,7 +316,7 @@
    "chars": 480,
    "buttons": 8,
    "overflow": false,
-   "pageHeight": 1043,
+   "pageHeight": 1045,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -324,10 +324,10 @@
   {
    "viewport": "1366x768",
    "screen": "photo-reflect",
-   "chars": 345,
+   "chars": 265,
    "buttons": 2,
    "overflow": false,
-   "pageHeight": 858,
+   "pageHeight": 768,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -357,10 +357,10 @@
   {
    "viewport": "1366x768",
    "screen": "writing-check-records",
-   "chars": 466,
+   "chars": 467,
    "buttons": 13,
    "overflow": false,
-   "pageHeight": 885,
+   "pageHeight": 887,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -371,7 +371,7 @@
    "chars": 330,
    "buttons": 5,
    "overflow": false,
-   "pageHeight": 924,
+   "pageHeight": 926,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -415,7 +415,7 @@
    "chars": 340,
    "buttons": 2,
    "overflow": false,
-   "pageHeight": 1033,
+   "pageHeight": 1035,
    "questionInView": true,
    "firstActionInView": false,
    "codes": []
@@ -437,7 +437,7 @@
    "chars": 527,
    "buttons": 8,
    "overflow": false,
-   "pageHeight": 1030,
+   "pageHeight": 1032,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -445,12 +445,12 @@
   {
    "viewport": "1366x768",
    "screen": "writing-reflect",
-   "chars": 372,
+   "chars": 310,
    "buttons": 2,
    "overflow": false,
-   "pageHeight": 885,
+   "pageHeight": 768,
    "questionInView": true,
-   "firstActionInView": false,
+   "firstActionInView": true,
    "codes": []
   },
   {
@@ -481,7 +481,7 @@
    "chars": 217,
    "buttons": 8,
    "overflow": false,
-   "pageHeight": 900,
+   "pageHeight": 902,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -492,7 +492,7 @@
    "chars": 276,
    "buttons": 6,
    "overflow": false,
-   "pageHeight": 1009,
+   "pageHeight": 1011,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -522,7 +522,7 @@
   {
    "viewport": "1366x768",
    "screen": "face-follow-start",
-   "chars": 201,
+   "chars": 216,
    "buttons": 5,
    "overflow": false,
    "pageHeight": 768,
@@ -533,10 +533,10 @@
   {
    "viewport": "1366x768",
    "screen": "face-follow-done",
-   "chars": 425,
+   "chars": 442,
    "buttons": 6,
    "overflow": false,
-   "pageHeight": 954,
+   "pageHeight": 988,
    "questionInView": true,
    "firstActionInView": false,
    "codes": []
@@ -547,7 +547,7 @@
    "chars": 291,
    "buttons": 7,
    "overflow": false,
-   "pageHeight": 853,
+   "pageHeight": 855,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -555,10 +555,10 @@
   {
    "viewport": "1366x768",
    "screen": "face-notice-done",
-   "chars": 620,
+   "chars": 657,
    "buttons": 9,
    "overflow": false,
-   "pageHeight": 1199,
+   "pageHeight": 1225,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -566,10 +566,10 @@
   {
    "viewport": "1366x768",
    "screen": "face-reflect",
-   "chars": 354,
+   "chars": 285,
    "buttons": 2,
    "overflow": false,
-   "pageHeight": 858,
+   "pageHeight": 768,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -580,7 +580,7 @@
    "chars": 317,
    "buttons": 6,
    "overflow": false,
-   "pageHeight": 1113,
+   "pageHeight": 1115,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -602,7 +602,7 @@
    "chars": 299,
    "buttons": 10,
    "overflow": false,
-   "pageHeight": 881,
+   "pageHeight": 883,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -613,7 +613,7 @@
    "chars": 491,
    "buttons": 12,
    "overflow": false,
-   "pageHeight": 965,
+   "pageHeight": 967,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -643,8 +643,8 @@
   {
    "viewport": "1366x768",
    "screen": "camp-follow-start",
-   "chars": 250,
-   "buttons": 6,
+   "chars": 275,
+   "buttons": 7,
    "overflow": false,
    "pageHeight": 768,
    "questionInView": true,
@@ -654,10 +654,10 @@
   {
    "viewport": "1366x768",
    "screen": "camp-follow-done",
-   "chars": 417,
+   "chars": 442,
    "buttons": 2,
    "overflow": false,
-   "pageHeight": 1016,
+   "pageHeight": 1018,
    "questionInView": true,
    "firstActionInView": false,
    "codes": []
@@ -668,7 +668,7 @@
    "chars": 470,
    "buttons": 12,
    "overflow": false,
-   "pageHeight": 1253,
+   "pageHeight": 1255,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -679,7 +679,7 @@
    "chars": 620,
    "buttons": 14,
    "overflow": false,
-   "pageHeight": 1472,
+   "pageHeight": 1474,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -687,12 +687,12 @@
   {
    "viewport": "1366x768",
    "screen": "camp-reflect",
-   "chars": 410,
+   "chars": 326,
    "buttons": 2,
    "overflow": false,
-   "pageHeight": 888,
+   "pageHeight": 768,
    "questionInView": true,
-   "firstActionInView": false,
+   "firstActionInView": true,
    "codes": []
   },
   {
@@ -723,7 +723,7 @@
    "chars": 254,
    "buttons": 10,
    "overflow": false,
-   "pageHeight": 791,
+   "pageHeight": 793,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -734,7 +734,7 @@
    "chars": 256,
    "buttons": 8,
    "overflow": false,
-   "pageHeight": 827,
+   "pageHeight": 829,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -764,7 +764,7 @@
   {
    "viewport": "1366x768",
    "screen": "share-follow-start",
-   "chars": 118,
+   "chars": 148,
    "buttons": 4,
    "overflow": false,
    "pageHeight": 768,
@@ -775,10 +775,10 @@
   {
    "viewport": "1366x768",
    "screen": "share-follow-done",
-   "chars": 459,
+   "chars": 491,
    "buttons": 5,
    "overflow": false,
-   "pageHeight": 1061,
+   "pageHeight": 1140,
    "questionInView": true,
    "firstActionInView": false,
    "codes": []
@@ -786,10 +786,10 @@
   {
    "viewport": "1366x768",
    "screen": "share-notice-start",
-   "chars": 456,
+   "chars": 461,
    "buttons": 11,
    "overflow": false,
-   "pageHeight": 1131,
+   "pageHeight": 1133,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -797,10 +797,10 @@
   {
    "viewport": "1366x768",
    "screen": "share-notice-done",
-   "chars": 470,
+   "chars": 475,
    "buttons": 13,
    "overflow": false,
-   "pageHeight": 1289,
+   "pageHeight": 1291,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -808,10 +808,10 @@
   {
    "viewport": "1366x768",
    "screen": "share-reflect",
-   "chars": 389,
+   "chars": 298,
    "buttons": 2,
    "overflow": false,
-   "pageHeight": 858,
+   "pageHeight": 768,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -819,21 +819,21 @@
   {
    "viewport": "1366x768",
    "screen": "end",
-   "chars": 208,
+   "chars": 303,
    "buttons": 6,
    "overflow": false,
-   "pageHeight": 837,
+   "pageHeight": 984,
    "questionInView": true,
-   "firstActionInView": true,
+   "firstActionInView": false,
    "codes": []
   },
   {
    "viewport": "1366x768",
    "screen": "end-done",
-   "chars": 188,
+   "chars": 283,
    "buttons": 6,
    "overflow": false,
-   "pageHeight": 809,
+   "pageHeight": 956,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -841,10 +841,10 @@
   {
    "viewport": "1366x768",
    "screen": "report",
-   "chars": 2712,
+   "chars": 2555,
    "buttons": 8,
    "overflow": false,
-   "pageHeight": 6629,
+   "pageHeight": 6293,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -855,7 +855,7 @@
    "chars": 145,
    "buttons": 1,
    "overflow": false,
-   "pageHeight": 848,
+   "pageHeight": 850,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -866,7 +866,7 @@
    "chars": 91,
    "buttons": 2,
    "overflow": false,
-   "pageHeight": 1017,
+   "pageHeight": 1019,
    "questionInView": true,
    "firstActionInView": false,
    "codes": []
@@ -888,7 +888,7 @@
    "chars": 311,
    "buttons": 10,
    "overflow": false,
-   "pageHeight": 1426,
+   "pageHeight": 1428,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -896,10 +896,10 @@
   {
    "viewport": "390x844",
    "screen": "photo-check-done",
-   "chars": 383,
+   "chars": 372,
    "buttons": 8,
    "overflow": false,
-   "pageHeight": 1596,
+   "pageHeight": 1565,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -932,7 +932,7 @@
    "chars": 185,
    "buttons": 13,
    "overflow": false,
-   "pageHeight": 1308,
+   "pageHeight": 1310,
    "questionInView": true,
    "firstActionInView": false,
    "codes": []
@@ -940,10 +940,10 @@
   {
    "viewport": "390x844",
    "screen": "photo-follow-done",
-   "chars": 395,
+   "chars": 389,
    "buttons": 2,
    "overflow": false,
-   "pageHeight": 2092,
+   "pageHeight": 2064,
    "questionInView": true,
    "firstActionInView": false,
    "codes": []
@@ -965,7 +965,7 @@
    "chars": 474,
    "buttons": 8,
    "overflow": false,
-   "pageHeight": 1301,
+   "pageHeight": 1303,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -973,10 +973,10 @@
   {
    "viewport": "390x844",
    "screen": "photo-reflect",
-   "chars": 393,
+   "chars": 313,
    "buttons": 2,
    "overflow": false,
-   "pageHeight": 1427,
+   "pageHeight": 1130,
    "questionInView": true,
    "firstActionInView": false,
    "codes": []
@@ -987,7 +987,7 @@
    "chars": 172,
    "buttons": 2,
    "overflow": false,
-   "pageHeight": 994,
+   "pageHeight": 996,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1006,10 +1006,10 @@
   {
    "viewport": "390x844",
    "screen": "writing-check-records",
-   "chars": 466,
+   "chars": 467,
    "buttons": 13,
    "overflow": false,
-   "pageHeight": 1436,
+   "pageHeight": 1471,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1017,10 +1017,10 @@
   {
    "viewport": "390x844",
    "screen": "writing-check-done",
-   "chars": 340,
+   "chars": 344,
    "buttons": 5,
    "overflow": false,
-   "pageHeight": 1502,
+   "pageHeight": 1534,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1064,7 +1064,7 @@
    "chars": 340,
    "buttons": 2,
    "overflow": false,
-   "pageHeight": 1468,
+   "pageHeight": 1470,
    "questionInView": true,
    "firstActionInView": false,
    "codes": []
@@ -1086,7 +1086,7 @@
    "chars": 529,
    "buttons": 8,
    "overflow": false,
-   "pageHeight": 1386,
+   "pageHeight": 1388,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1094,10 +1094,10 @@
   {
    "viewport": "390x844",
    "screen": "writing-reflect",
-   "chars": 396,
+   "chars": 347,
    "buttons": 2,
    "overflow": false,
-   "pageHeight": 1399,
+   "pageHeight": 1158,
    "questionInView": true,
    "firstActionInView": false,
    "codes": []
@@ -1130,7 +1130,7 @@
    "chars": 217,
    "buttons": 8,
    "overflow": false,
-   "pageHeight": 1355,
+   "pageHeight": 1357,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1138,10 +1138,10 @@
   {
    "viewport": "390x844",
    "screen": "face-check-done",
-   "chars": 299,
+   "chars": 295,
    "buttons": 6,
    "overflow": false,
-   "pageHeight": 1585,
+   "pageHeight": 1557,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1171,10 +1171,10 @@
   {
    "viewport": "390x844",
    "screen": "face-follow-start",
-   "chars": 201,
+   "chars": 216,
    "buttons": 5,
    "overflow": false,
-   "pageHeight": 1016,
+   "pageHeight": 1018,
    "questionInView": true,
    "firstActionInView": false,
    "codes": []
@@ -1182,10 +1182,10 @@
   {
    "viewport": "390x844",
    "screen": "face-follow-done",
-   "chars": 447,
+   "chars": 461,
    "buttons": 6,
    "overflow": false,
-   "pageHeight": 1868,
+   "pageHeight": 1870,
    "questionInView": true,
    "firstActionInView": false,
    "codes": []
@@ -1196,7 +1196,7 @@
    "chars": 261,
    "buttons": 7,
    "overflow": false,
-   "pageHeight": 875,
+   "pageHeight": 877,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1204,10 +1204,10 @@
   {
    "viewport": "390x844",
    "screen": "face-notice-done",
-   "chars": 608,
+   "chars": 645,
    "buttons": 9,
    "overflow": false,
-   "pageHeight": 1564,
+   "pageHeight": 1589,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1215,10 +1215,10 @@
   {
    "viewport": "390x844",
    "screen": "face-reflect",
-   "chars": 394,
+   "chars": 325,
    "buttons": 2,
    "overflow": false,
-   "pageHeight": 1371,
+   "pageHeight": 1102,
    "questionInView": true,
    "firstActionInView": false,
    "codes": []
@@ -1229,7 +1229,7 @@
    "chars": 317,
    "buttons": 6,
    "overflow": false,
-   "pageHeight": 1463,
+   "pageHeight": 1465,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1240,7 +1240,7 @@
    "chars": 143,
    "buttons": 5,
    "overflow": false,
-   "pageHeight": 922,
+   "pageHeight": 924,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1251,7 +1251,7 @@
    "chars": 299,
    "buttons": 10,
    "overflow": false,
-   "pageHeight": 1360,
+   "pageHeight": 1362,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1262,7 +1262,7 @@
    "chars": 491,
    "buttons": 12,
    "overflow": false,
-   "pageHeight": 1694,
+   "pageHeight": 1696,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1292,21 +1292,21 @@
   {
    "viewport": "390x844",
    "screen": "camp-follow-start",
-   "chars": 250,
-   "buttons": 6,
+   "chars": 275,
+   "buttons": 7,
    "overflow": false,
-   "pageHeight": 965,
+   "pageHeight": 1032,
    "questionInView": true,
-   "firstActionInView": true,
+   "firstActionInView": false,
    "codes": []
   },
   {
    "viewport": "390x844",
    "screen": "camp-follow-done",
-   "chars": 430,
+   "chars": 467,
    "buttons": 2,
    "overflow": false,
-   "pageHeight": 1675,
+   "pageHeight": 1707,
    "questionInView": true,
    "firstActionInView": false,
    "codes": []
@@ -1317,7 +1317,7 @@
    "chars": 365,
    "buttons": 12,
    "overflow": false,
-   "pageHeight": 1299,
+   "pageHeight": 1301,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1328,7 +1328,7 @@
    "chars": 584,
    "buttons": 14,
    "overflow": false,
-   "pageHeight": 1808,
+   "pageHeight": 1810,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1336,10 +1336,10 @@
   {
    "viewport": "390x844",
    "screen": "camp-reflect",
-   "chars": 460,
+   "chars": 376,
    "buttons": 2,
    "overflow": false,
-   "pageHeight": 1456,
+   "pageHeight": 1187,
    "questionInView": true,
    "firstActionInView": false,
    "codes": []
@@ -1350,7 +1350,7 @@
    "chars": 163,
    "buttons": 2,
    "overflow": false,
-   "pageHeight": 863,
+   "pageHeight": 865,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1372,7 +1372,7 @@
    "chars": 256,
    "buttons": 10,
    "overflow": false,
-   "pageHeight": 1345,
+   "pageHeight": 1347,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1383,7 +1383,7 @@
    "chars": 273,
    "buttons": 8,
    "overflow": false,
-   "pageHeight": 1410,
+   "pageHeight": 1412,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1413,7 +1413,7 @@
   {
    "viewport": "390x844",
    "screen": "share-follow-start",
-   "chars": 118,
+   "chars": 148,
    "buttons": 4,
    "overflow": false,
    "pageHeight": 844,
@@ -1424,10 +1424,10 @@
   {
    "viewport": "390x844",
    "screen": "share-follow-done",
-   "chars": 459,
+   "chars": 491,
    "buttons": 5,
    "overflow": false,
-   "pageHeight": 1786,
+   "pageHeight": 1864,
    "questionInView": true,
    "firstActionInView": false,
    "codes": []
@@ -1435,10 +1435,10 @@
   {
    "viewport": "390x844",
    "screen": "share-notice-start",
-   "chars": 333,
+   "chars": 332,
    "buttons": 11,
    "overflow": false,
-   "pageHeight": 1183,
+   "pageHeight": 1185,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1446,10 +1446,10 @@
   {
    "viewport": "390x844",
    "screen": "share-notice-done",
-   "chars": 423,
+   "chars": 428,
    "buttons": 13,
    "overflow": false,
-   "pageHeight": 1596,
+   "pageHeight": 1598,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1457,10 +1457,10 @@
   {
    "viewport": "390x844",
    "screen": "share-reflect",
-   "chars": 435,
+   "chars": 357,
    "buttons": 2,
    "overflow": false,
-   "pageHeight": 1484,
+   "pageHeight": 1214,
    "questionInView": true,
    "firstActionInView": false,
    "codes": []
@@ -1468,10 +1468,10 @@
   {
    "viewport": "390x844",
    "screen": "end",
-   "chars": 208,
+   "chars": 303,
    "buttons": 6,
    "overflow": false,
-   "pageHeight": 1210,
+   "pageHeight": 1387,
    "questionInView": true,
    "firstActionInView": false,
    "codes": []
@@ -1479,10 +1479,10 @@
   {
    "viewport": "390x844",
    "screen": "end-done",
-   "chars": 208,
+   "chars": 303,
    "buttons": 6,
    "overflow": false,
-   "pageHeight": 1210,
+   "pageHeight": 1387,
    "questionInView": true,
    "firstActionInView": false,
    "codes": []
@@ -1490,10 +1490,10 @@
   {
    "viewport": "390x844",
    "screen": "report",
-   "chars": 2785,
+   "chars": 2648,
    "buttons": 8,
    "overflow": false,
-   "pageHeight": 8635,
+   "pageHeight": 8146,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1504,7 +1504,7 @@
    "chars": 335,
    "buttons": 7,
    "overflow": false,
-   "pageHeight": 1170,
+   "pageHeight": 1172,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1526,7 +1526,7 @@
    "chars": 299,
    "buttons": 10,
    "overflow": false,
-   "pageHeight": 881,
+   "pageHeight": 883,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1537,7 +1537,7 @@
    "chars": 491,
    "buttons": 12,
    "overflow": false,
-   "pageHeight": 965,
+   "pageHeight": 967,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1556,7 +1556,7 @@
   {
    "viewport": "1280x800",
    "screen": "camp-result",
-   "chars": 161,
+   "chars": 168,
    "buttons": 2,
    "overflow": false,
    "pageHeight": 800,
@@ -1567,8 +1567,8 @@
   {
    "viewport": "1280x800",
    "screen": "camp-follow-start",
-   "chars": 250,
-   "buttons": 6,
+   "chars": 275,
+   "buttons": 7,
    "overflow": false,
    "pageHeight": 800,
    "questionInView": true,
@@ -1578,10 +1578,10 @@
   {
    "viewport": "1280x800",
    "screen": "camp-follow-done",
-   "chars": 417,
+   "chars": 442,
    "buttons": 2,
    "overflow": false,
-   "pageHeight": 1016,
+   "pageHeight": 1018,
    "questionInView": true,
    "firstActionInView": false,
    "codes": []
@@ -1592,7 +1592,7 @@
    "chars": 459,
    "buttons": 12,
    "overflow": false,
-   "pageHeight": 1253,
+   "pageHeight": 1255,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1603,7 +1603,7 @@
    "chars": 609,
    "buttons": 14,
    "overflow": false,
-   "pageHeight": 1472,
+   "pageHeight": 1474,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1611,12 +1611,12 @@
   {
    "viewport": "1280x800",
    "screen": "camp-reflect",
-   "chars": 432,
+   "chars": 348,
    "buttons": 2,
    "overflow": false,
-   "pageHeight": 915,
+   "pageHeight": 800,
    "questionInView": true,
-   "firstActionInView": false,
+   "firstActionInView": true,
    "codes": []
   },
   {
@@ -1658,7 +1658,7 @@
    "chars": 256,
    "buttons": 8,
    "overflow": false,
-   "pageHeight": 827,
+   "pageHeight": 829,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1688,7 +1688,7 @@
   {
    "viewport": "1280x800",
    "screen": "share-follow-start",
-   "chars": 118,
+   "chars": 148,
    "buttons": 4,
    "overflow": false,
    "pageHeight": 800,
@@ -1699,10 +1699,10 @@
   {
    "viewport": "1280x800",
    "screen": "share-follow-done",
-   "chars": 459,
+   "chars": 491,
    "buttons": 5,
    "overflow": false,
-   "pageHeight": 1061,
+   "pageHeight": 1140,
    "questionInView": true,
    "firstActionInView": false,
    "codes": []
@@ -1710,10 +1710,10 @@
   {
    "viewport": "1280x800",
    "screen": "share-notice-start",
-   "chars": 446,
+   "chars": 451,
    "buttons": 11,
    "overflow": false,
-   "pageHeight": 1131,
+   "pageHeight": 1133,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1721,10 +1721,10 @@
   {
    "viewport": "1280x800",
    "screen": "share-notice-done",
-   "chars": 460,
+   "chars": 465,
    "buttons": 13,
    "overflow": false,
-   "pageHeight": 1289,
+   "pageHeight": 1291,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1732,10 +1732,10 @@
   {
    "viewport": "1280x800",
    "screen": "share-reflect",
-   "chars": 411,
+   "chars": 320,
    "buttons": 2,
    "overflow": false,
-   "pageHeight": 885,
+   "pageHeight": 800,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1746,7 +1746,7 @@
    "chars": 335,
    "buttons": 7,
    "overflow": false,
-   "pageHeight": 1170,
+   "pageHeight": 1172,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1768,7 +1768,7 @@
    "chars": 299,
    "buttons": 10,
    "overflow": false,
-   "pageHeight": 881,
+   "pageHeight": 883,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1779,7 +1779,7 @@
    "chars": 491,
    "buttons": 12,
    "overflow": false,
-   "pageHeight": 965,
+   "pageHeight": 967,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1798,7 +1798,7 @@
   {
    "viewport": "1280x800",
    "screen": "camp-result",
-   "chars": 161,
+   "chars": 168,
    "buttons": 2,
    "overflow": false,
    "pageHeight": 800,
@@ -1809,8 +1809,8 @@
   {
    "viewport": "1280x800",
    "screen": "camp-follow-start",
-   "chars": 250,
-   "buttons": 6,
+   "chars": 275,
+   "buttons": 7,
    "overflow": false,
    "pageHeight": 800,
    "questionInView": true,
@@ -1820,10 +1820,10 @@
   {
    "viewport": "1280x800",
    "screen": "camp-follow-done",
-   "chars": 417,
+   "chars": 442,
    "buttons": 2,
    "overflow": false,
-   "pageHeight": 1016,
+   "pageHeight": 1018,
    "questionInView": true,
    "firstActionInView": false,
    "codes": []
@@ -1834,7 +1834,7 @@
    "chars": 459,
    "buttons": 12,
    "overflow": false,
-   "pageHeight": 1253,
+   "pageHeight": 1255,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1845,7 +1845,7 @@
    "chars": 609,
    "buttons": 14,
    "overflow": false,
-   "pageHeight": 1472,
+   "pageHeight": 1474,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1853,12 +1853,12 @@
   {
    "viewport": "1280x800",
    "screen": "camp-reflect",
-   "chars": 432,
+   "chars": 348,
    "buttons": 2,
    "overflow": false,
-   "pageHeight": 915,
+   "pageHeight": 800,
    "questionInView": true,
-   "firstActionInView": false,
+   "firstActionInView": true,
    "codes": []
   },
   {
@@ -1900,7 +1900,7 @@
    "chars": 256,
    "buttons": 8,
    "overflow": false,
-   "pageHeight": 827,
+   "pageHeight": 829,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1930,7 +1930,7 @@
   {
    "viewport": "1280x800",
    "screen": "share-follow-start",
-   "chars": 118,
+   "chars": 148,
    "buttons": 4,
    "overflow": false,
    "pageHeight": 800,
@@ -1941,10 +1941,10 @@
   {
    "viewport": "1280x800",
    "screen": "share-follow-done",
-   "chars": 459,
+   "chars": 491,
    "buttons": 5,
    "overflow": false,
-   "pageHeight": 1061,
+   "pageHeight": 1140,
    "questionInView": true,
    "firstActionInView": false,
    "codes": []
@@ -1952,10 +1952,10 @@
   {
    "viewport": "1280x800",
    "screen": "share-notice-start",
-   "chars": 446,
+   "chars": 451,
    "buttons": 11,
    "overflow": false,
-   "pageHeight": 1131,
+   "pageHeight": 1133,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1963,10 +1963,10 @@
   {
    "viewport": "1280x800",
    "screen": "share-notice-done",
-   "chars": 460,
+   "chars": 465,
    "buttons": 13,
    "overflow": false,
-   "pageHeight": 1289,
+   "pageHeight": 1291,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1974,10 +1974,10 @@
   {
    "viewport": "1280x800",
    "screen": "share-reflect",
-   "chars": 411,
+   "chars": 320,
    "buttons": 2,
    "overflow": false,
-   "pageHeight": 885,
+   "pageHeight": 800,
    "questionInView": true,
    "firstActionInView": true,
    "codes": []
@@ -1986,8 +1986,8 @@
  "summary": {
   "after1366": {
    "screens": 59,
-   "avgChars": 315,
-   "maxChars": 2712,
+   "avgChars": 312,
+   "maxChars": 2555,
    "maxButtons": 14
   },
   "originalBefore1366": {
@@ -1996,12 +1996,12 @@
    "maxChars": 1127,
    "maxButtons": 32
   },
-  "desktopQuestionAndFirstActionInView": "52/59",
-  "phoneMaxPageHeight": 8635,
+  "desktopQuestionAndFirstActionInView": "53/59",
+  "phoneMaxPageHeight": 8146,
   "desktopPath": {
    "judgments": 20,
    "clicks": 139,
-   "readChars": 16806
+   "readChars": 16469
   }
  }
 }

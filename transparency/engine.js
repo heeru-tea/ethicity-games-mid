@@ -1,6 +1,6 @@
 (function(root){
  'use strict';
- // 저장 version 8(2026-11-12 후속 요청: 사건 4 판단 3 다시 교체·마을별 결과에 참여 점수, 후속 조사 두 줄 — version 6·7 저장은 restore가 옮긴다). version 7(2026-11-12 수정 요청: 사건 4 자료 넷(버스 쪽지)·판단 3 교체, 사건 5 후속 조사 판단 교체 — version 6 저장은 restore가 옮긴다). 사건 다섯 개, 사건마다 일곱 단계: hook(궁금한 것) → check(직접 확인 + 판단 셋) → choose(선택) → result(결과) → follow(후속 조사)
+ // 저장 version 9(2026-12-02 플레이 검토 4: 정답 분포를 섞으려고 사건 2·5 판단 2를 다른 문장으로 — version 6·7·8 저장은 restore가 옮긴다). version 8(2026-11-12 후속 요청: 사건 4 판단 3 다시 교체·마을별 결과에 참여 점수, 후속 조사 두 줄 — version 6·7 저장은 restore가 옮긴다). version 7(2026-11-12 수정 요청: 사건 4 자료 넷(버스 쪽지)·판단 3 교체, 사건 5 후속 조사 판단 교체 — version 6 저장은 restore가 옮긴다). 사건 다섯 개, 사건마다 일곱 단계: hook(궁금한 것) → check(직접 확인 + 판단 셋) → choose(선택) → result(결과) → follow(후속 조사)
  // → notice(만든 사람이라면: 미리 알리기) → reflect(생각 정리).
  // 마지막은 end(마무리 + 마지막 서술) → report(나의 조사 보고서). 질문 고르기(구청에 묻기)는 사건 4(camp)의 궁금한 것 화면에서 한다.
  // 장면 번호는 LAYOUT에서 계산한다: 0 프롤로그, 1~7 사진, 8~14 글, 15~21 얼굴, 22~28 구청 캠프, 29~35 은하수 그림, 36 마지막, 37 보고서.
@@ -28,8 +28,8 @@
  const OLD5_CHECKS=['library-guide','library-loans','library-scores','recommend-reason','recommend-meeting','recommend-bus'];
  const choices={photo:['auto','all'],writing:['detector','review','draft'],face:['maintain','release','crowd'],camp:['loud','accurate','quiet'],share:['keep','tag','explain']};
  const stamps=['confirmed','unknown','different'];
- // 사건마다 판단 셋. 세 칸이 사건마다 한 번씩 정답이 된다.
- const answers={photo:['confirmed','different','unknown'],writing:['unknown','confirmed','different'],face:['different','confirmed','unknown'],camp:['unknown','different','confirmed'],share:['different','confirmed','unknown']};
+ // 사건마다 판단 셋. 2026-12-02(플레이 검토 4): 사건마다 세 답이 한 번씩이면 마지막 문항이 소거로 풀려, 사건 2(모름·모름·다름)·사건 5(다름·다름·모름)는 한 답이 두 번 나온다.
+ const answers={photo:['confirmed','different','unknown'],writing:['unknown','unknown','different'],face:['different','confirmed','unknown'],camp:['unknown','different','confirmed'],share:['different','different','unknown']};
  const followAnswers={photo:'different',writing:'confirmed',face:'unknown',camp:'different',share:'confirmed'};
  // 후속 조사 표시: 구청 캠프는 새 공개 페이지에서 달라진 두 줄(담당 부서·이의 신청)을 모두 찾는다(2026-11-12 후속 요청 4 — 그전에는 하나만, 칸 이름 changed), 은하수 그림은 세 곳(DM·냥스타·게시판)을 모두 연다.
  const followMarks={photo:{ids:['p1','p2','p3','p4','p5','p6'],values:['shown','cut']},writing:{ids:['run'],values:['done']},face:{ids:['r1','r2','r3','r4'],values:['open']},
@@ -106,7 +106,7 @@
  const clone=v=>JSON.parse(JSON.stringify(v));
  const each=f=>Object.fromEntries(CASES.map(k=>[k,f(k)])),eachOld=f=>Object.fromEntries(OLD3.map(k=>[k,f(k)]));
  // asked = 사건 4 궁금한 것에서 물어본 질문(누른 순서). completed = 마지막 장면에 들어갔음.
- function initial(){return {version:8,scene:0,furthest:0,evidence:[],judgments:each(()=>[null,null,null]),cases:each(()=>({first:null,final:null})),follows:each(()=>({marks:{},judgment:null})),asked:[],completed:false,
+ function initial(){return {version:9,scene:0,furthest:0,evidence:[],judgments:each(()=>[null,null,null]),cases:each(()=>({first:null,final:null})),follows:each(()=>({marks:{},judgment:null})),asked:[],completed:false,
   reflections:each(()=>({q1:'',q2:''})),finalNote:'',reporter:{name:'',number:''},notices:each(()=>({picked:[],posted:null}))};}
  // 처음부터 다시 하기: 진행은 모두 지운다. 이름·학번은 기본으로 함께 지우고(공용 PC), keepReporter일 때만 남긴다.
  function restart(s,{keepReporter=false}={}){const n=initial();if(keepReporter&&s&&s.reporter)for(const f of REPORTER)n.reporter[f]=typeof s.reporter[f]==='string'?s.reporter[f]:'';return n;}
@@ -266,13 +266,22 @@
   if(f&&f.marks&&typeof f.marks==='object'&&'changed' in f.marks){const had=f.marks.changed==='found';delete f.marks.changed;if(had&&f.judgment!==null&&f.judgment!==undefined){f.marks.office='found';f.marks.appeal='found';}}
   return w;
  }
+ // version 8(2026-11-12 저녁~12-01) → 9. 장면 번호·칸은 그대로이고, 문장과 정답이 바뀐 판단 두 칸만 손본다.
+ //  · 사건 2 판단 2(기록 한 버전과 똑같다, 확인돼 → 도움 없이 혼자 고쳤다, 알 수 없어)·사건 5 판단 2(루루가 적었다, 확인돼 → 소개 글도 AI가 썼다, 달라).
+ //    옛 답은 'legacy'(이전 저장에서 넘어와 아직 안 함 — 이어하기는 막지 않고, 수첩 ‘남은 판단 해 보기’로 다시 할 수 있다). 다른 판단·서술·안내문·이름은 그대로.
+ function from8(v){
+  const w=clone(v);w.version=9;
+  for(const key of ['writing','share']){const j=w.judgments&&w.judgments[key];if(Array.isArray(j)&&stamps.includes(j[1]))j[1]='legacy';}
+  return w;
+ }
  function restore(raw){
   try{let v=typeof raw==='string'?JSON.parse(raw):raw;
    if(!v||typeof v!=='object')return initial();
    if(v.version===6)v=from6(v);
    if(v.version===7)v=from7(v);
+   if(v.version===8)v=from8(v);
    if(v.version===1){const r=v.revision===4?restore4(v):migrate3(v);return r?upgrade(r):initial();}
-   if(![2,3,4,5,8].includes(v.version))return initial();
+   if(![2,3,4,5,9].includes(v.version))return initial();
    // version 2·3·4 → 5: 장면 번호를 새 배치로 옮긴다(옛 마지막·보고서는 사건 4 첫 화면, 완료 아님). version 2는 서술을, 2·3은 안내문을 빈 값(지난 사건은 legacy)으로 둔다.
    // version 5(옛 사건 4·5 = 도서관·밤하늘) → 6: 사건 1~3은 그대로, 장면 22 이상(옛 사건 4·5·마지막·보고서)은 새 사건 4 첫 화면(완료 아님). 옛 사건 4·5 칸·자료는 버린다.
    // 옛 저장의 질문(question·asked)은 지금 사건에 없는 질문이라 검사만 하고 버린다. 새 사건 4·5 칸은 빈 값.
@@ -306,6 +315,8 @@
      s.notices[key]={picked:n.picked.slice(),posted:Array.isArray(n.posted)?n.posted.slice():n.posted};}
    }
    // 미리 알리기 장면까지 갔지만 아직 아무것도 안 고른 사건 4·5(version 6·7 저장, 이 기능 전)는 지금 초안을 넣는다. 고르던·붙인 안내문은 그대로.
+   // version 2~5 저장의 사건 2 판단 2도 옛 문장의 답이다(version 9에서 문장·정답이 바뀜) → from8과 같이 'legacy'.
+   if(OLD&&stamps.includes(s.judgments.writing[1]))s.judgments.writing[1]='legacy';
    for(const key of KEYS)seedFix(s,key);
    if(OLD)legacyNotices(s);
    return consistent(s)?s:initial();

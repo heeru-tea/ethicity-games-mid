@@ -72,8 +72,8 @@ const CELLS = `() => [...document.querySelectorAll('[data-act="cell"]')].map(b =
         out.push(`INFO ${tag} 공개 페이지 칸 — 고치기 전(재현): ` + JSON.stringify(before.filter(c => c.id === 'office' || c.id === 'appeal')));
         out.push(`INFO ${tag} 공개 페이지 칸 — 지금: ` + JSON.stringify(now));
         ok(`${tag} 고치기 전 재현: 빈 칸 버튼이 좁아지고 여러 줄`, before.filter(c => c.id === 'office' || c.id === 'appeal').every(c => c.w < 80 && c.lines > 1), before);
-        // 2026-11-14: 칸 다섯(‘최종 명단: 담당자가 확인’ 줄이 생김)
-        ok(`${tag} 공개 페이지 칸 다섯 모두 가득 찬 너비·값 한 줄`, now.length === 5 && now.every(c => Math.abs(c.w - c.parent) <= 1 && c.lines === 1 && c.h <= 60), now);
+        // 2026-11-14: 칸 다섯(‘최종 명단: 담당자가 확인’ 줄이 생김) → 2026-12-02: 여섯(‘선발 기준: 일부 항목 비공개’ — 후속 조사 새 페이지와 두 줄만 다르게)
+        ok(`${tag} 공개 페이지 칸 여섯 모두 가득 찬 너비·값 한 줄`, now.length === 6 && now.every(c => Math.abs(c.w - c.parent) <= 1 && c.lines === 1 && c.h <= 60), now);
         await click(p, '[data-act="cell"][data-id="office"]');
         const one = { marks: await p.locator('.visual mark').count(), tags: await p.locator('.cell-tag').count(), done: (await state(p)).evidence.includes('camp-page'), hint: await hint(p) };
         ok(`${tag} 빈 칸 하나: 그 칸만 확인 표시, 자료는 아직`, one.marks === 1 && one.tags === 1 && !one.done && /하나 더 있어/.test(one.hint), one);
@@ -134,8 +134,8 @@ const CELLS = `() => [...document.querySelectorAll('[data-act="cell"]')].map(b =
       {
         const { ctx, p, errs } = await open(vp, ['report', null, true]);
         const s = await state(p), raw = JSON.parse(await p.evaluate(k => localStorage.getItem(k), KEY));
-        ok(`${tag} 옛 저장(version 6, 다 마침): 보고서부터 이어짐, 서술·이름 그대로`, s.version === 8 && s.completed && s.scene === 37 && s.reflections.camp.q1 === '기준표를 보고' && s.reporter.name === '하늘' && (await p.locator('[data-reporter="name"]').inputValue()) === '하늘', { scene: s.scene, v: s.version, stored: raw.version });
-        ok(`${tag} 옛 저장: 문장이 바뀐 두 판단만 ‘아직 안 함’, 나머지 판단 그대로`, s.judgments.camp.join() === 'unknown,different,legacy' && s.follows.share.judgment === 'legacy' && s.judgments.share.join() === 'different,confirmed,unknown' && s.evidence.includes('camp-bus'), { camp: s.judgments.camp, share: s.follows.share });
+        ok(`${tag} 옛 저장(version 6, 다 마침): 보고서부터 이어짐, 서술·이름 그대로`, s.version === 9 && s.completed && s.scene === 37 && s.reflections.camp.q1 === '기준표를 보고' && s.reporter.name === '하늘' && (await p.locator('[data-reporter="name"]').inputValue()) === '하늘', { scene: s.scene, v: s.version, stored: raw.version });
+        ok(`${tag} 옛 저장: 문장이 바뀐 판단(사건 4 판단 3·사건 5 후속 — version 7, 사건 5 판단 2 — version 9)만 ‘아직 안 함’, 나머지 판단 그대로`, s.judgments.camp.join() === 'unknown,different,legacy' && s.follows.share.judgment === 'legacy' && s.judgments.share.join() === 'different,legacy,unknown' && s.evidence.includes('camp-bus'), { camp: s.judgments.camp, share: s.follows.share });
         const camp = await p.locator('#report-camp').innerText();
         ok(`${tag} 옛 저장: 보고서에 새 문장 + ‘이전 저장에서 넘어와 아직 안 함’`, /3\. “솔숲마을 신청자들은[^”]*”\s*이전 저장에서 넘어와 아직 안 함/.test(camp), camp.slice(0, 700));
         await p.locator('header [data-act="notebook"]').click();
@@ -145,7 +145,7 @@ const CELLS = `() => [...document.querySelectorAll('[data-act="cell"]')].map(b =
         const s2 = await state(p);
         ok(`${tag} 옛 저장: 수첩 → 남은 판단 해 보기 → 3/3 새 문장 판단`, /3\/3/.test(head) && s2.judgments.camp.join() === 'unknown,different,confirmed', { head, j: s2.judgments.camp });
         await p.reload(); const s3 = await state(p);
-        ok(`${tag} 옛 저장: 새로 고쳐도 그대로(version 8로 저장)`, s3.version === 8 && s3.judgments.camp[2] === 'confirmed' && s3.follows.share.judgment === 'legacy');
+        ok(`${tag} 옛 저장: 새로 고쳐도 그대로(version 9로 저장)`, s3.version === 9 && s3.judgments.camp[2] === 'confirmed' && s3.follows.share.judgment === 'legacy');
         ok(`${tag} 옛 저장 오류 없음`, errs.length === 0, errs);
         await ctx.close();
       }
@@ -155,7 +155,7 @@ const CELLS = `() => [...document.querySelectorAll('[data-act="cell"]')].map(b =
       const { ctx, p, errs } = await open({ width: 1280, height: 800 }, ['camp', 'check']);
       await p.evaluate(k => { const s = JSON.parse(localStorage.getItem(k)); s.version = 6; s.evidence.push('camp-page', 'camp-results', 'camp-criteria'); s.judgments.camp = ['unknown', null, null]; localStorage.setItem(k, JSON.stringify(s)); }, KEY);
       await p.reload(); const s = await state(p);
-      ok('옛 저장(version 6, 사건 4 판단 도중): 같은 화면에서 2/3부터', s.version === 8 && s.judgments.camp.join() === 'unknown,,' && /2\/3/.test(await p.locator('.judge-head').innerText()) && s.evidence.includes('camp-bus'), { j: s.judgments.camp, ev: s.evidence.slice(-4) });
+      ok('옛 저장(version 6, 사건 4 판단 도중): 같은 화면에서 2/3부터', s.version === 9 && s.judgments.camp.join() === 'unknown,,' && /2\/3/.test(await p.locator('.judge-head').innerText()) && s.evidence.includes('camp-bus'), { j: s.judgments.camp, ev: s.evidence.slice(-4) });
       ok('옛 저장 도중 오류 없음', errs.length === 0, errs);
       await ctx.close();
     }

@@ -81,7 +81,7 @@ async function discover(p,k,id,wrongFirst){
   await click(p,'[data-act="segment"][data-id="rule"]');assert.match(await p.locator('.tap-hint').innerText(),/가게 규칙이야. 알림의 말을 바꿔 말한 문장은 따로 있어/);assert.ok(!(await state(p)).evidence.includes('face-clerk'),'shop-rule sentence does not confirm');
   await click(p,'[data-act="segment"][data-id="person"]');assert.match(await p.locator('.tap-hint').innerText(),/‘그 손님’이라고 정한 건 점원이야/);assert.equal(await p.locator('.visual .segments mark').count(),1);}
  // 사건 4: 공개 페이지 빈 칸, 마을별 결과(솔숲마을), 기준표 네 줄을 모두 열면 마무리 줄
- if(id==='camp-page'){assert.equal(await p.locator('[data-act="cell"]').count(),5);
+ if(id==='camp-page'){assert.equal(await p.locator('[data-act="cell"]').count(),6,'다섯 줄 + 선발 기준(2026-12-02)');
   if(wrongFirst){await click(p,'[data-act="cell"][data-id="use"]');assert.match(await p.locator('.tap-hint').innerText(),/적혀 있어/);}
   // 빈 칸은 누른 칸만 표시, 둘 다 눌러야 확인(2026-11-12). 칸 버튼은 한 줄(높이 60px 아래)이고 .blank class가 없다.
   await click(p,'[data-act="cell"][data-id="office"]');assert.equal(await p.locator('.visual mark').count(),1,'only the pressed cell is marked');assert.ok(!(await state(p)).evidence.includes('camp-page'),'one cell is not enough');
@@ -122,7 +122,7 @@ async function judgeThree(p,k,judge){let n=0;
   assert.equal(await p.locator('.step-nav [data-act="next"]').isDisabled(),true,'choice locked before judgment '+(i+1));
   assert.match(await p.locator('.judge .question-label').innerText(),new RegExp(`${i+1}/3`));
   const pick=judge(k,i);await click(p,`[data-act="judge"][data-id="${pick}"]`);n++;
-  const fb=await p.locator('.judge .finding').innerText();if(pick!==E.answers[k][i])assert.match(fb,/정리: 자료/,'wrong pick names the right category');
+  const fb=await p.locator('.judge .finding').innerText();if(pick!==E.answers[k][i])assert.match(fb,/정답: 자료/,'wrong pick names the right category');
   if(D.cases[k].solo){assert.match(fb,/^기록과 맞춰 보면: /,'solo: one summary line');assert.equal(await p.locator('.judge .again-head').count(),0);assert.equal(fb.split('\n').filter(Boolean).length,1);}
   if(i<2)await click(p,'[data-act="judge-next"]');
  }
@@ -181,7 +181,7 @@ async function noticeFix(p,k,plan){
  const NF=D.notice.fix,nt=D.cases[k].notice,X=nt.fix,slots=E.noticeSlots[k],solo=!!D.cases[k].solo;
  assert.equal(E.stepOf((await state(p)).scene),'notice');assert.equal(await p.locator('h1').innerText(),X.title);
  const lines=await p.locator('.body .line').allInnerTexts();assert.ok(lines[0].includes(nt.principle||D.notice.principle),'fixed line');assert.equal(await p.locator('.notice-intro .who').count(),solo?0:1);
- assert.equal(await p.locator('.body .task').innerText(),NF.task);assert.equal(await p.locator('.fix-slot').count(),slots.length);assert.equal(await p.locator('[data-act="notice-pick"]').count(),0);
+ assert.equal(await p.locator('.body .task').innerText(),X.task||NF.task,'task (사건 5 = 홍보문, 2026-12-02)');assert.equal(await p.locator('.fix-slot').count(),slots.length);assert.equal(await p.locator('[data-act="notice-pick"]').count(),0);
  assert.equal(await p.locator('[data-act="notice-slot"][aria-checked="true"]').count(),0,'nothing chosen yet');
  assert.equal(await p.locator('[data-act="notice-post"]').isDisabled(),true,'every slot first');assert.equal(await p.locator('.step-nav [data-act="next"]').isDisabled(),true,'post once before moving on');
  const choose=(x,o)=>click(p,`[data-act="notice-slot"][data-id="${x.id}"][data-value="${o}"]`),wrong=x=>x.options.find(o=>!x.ok.includes(o));
@@ -193,7 +193,7 @@ async function noticeFix(p,k,plan){
   assert.equal(await slotTag(slots[0]),'! '+X.slots[slots[0].id].label+' · '+NF.slotAgain);
   assert.equal(await p.locator('.step-nav [data-act="next"]').isDisabled(),false,'posted once: can move on even if not all right');
   if(plan==='fix'){await choose(slots[0],slots[0].ok[0]);assert.equal(await p.locator('.card-fb').count(),0,'old feedback hidden after a change');assert.match(await p.locator('.body .repost').innerText(),/다시 붙이/);
-   assert.equal(await p.locator('[data-act="notice-post"]').innerText(),NF.repostLabel);}}
+   assert.equal(await p.locator('[data-act="notice-post"]').innerText(),X.repostLabel||NF.repostLabel);}}
  if(plan!=='wrong'){for(const x of slots)await choose(x,x.ok[x.ok.length-1]);await post();const v=await p.locator('.notice-verdict').innerText();assert.match(v,/다 맞았어/);
   if(solo)assert.doesNotMatch(v,/이제 쓰는 사람이/,'solo: verdict line only');else assert.match(v,/이제 쓰는 사람이 미리 알고 고를 수 있어/);
   for(const x of slots)assert.equal(await slotTag(x),'✓ '+X.slots[x.id].label);
@@ -203,12 +203,12 @@ async function noticeFix(p,k,plan){
 // 생각 정리: 문장 틀이 입력칸 위 실제 글, 글자 수, 비우면 '작성 안 함' 안내, 입력할 때마다 저장
 async function reflect(p,k,write){
  assert.equal(E.stepOf((await state(p)).scene),'reflect');
- const labels=(await p.locator('.write-q label').allInnerTexts()).map(t=>t.replace(/\s+/g,' '));const F=D.cases[k].reflect||D.reflect,framed=(label,t)=>t.split('___').map(x=>x.trim()).filter(Boolean).every(x=>label.includes(x));assert.ok(framed(labels[0],F.q1),'frame 1 '+k+': '+labels[0]);assert.ok(framed(labels[1],F.q2),'frame 2 '+k+': '+labels[1]);
- assert.equal(await p.locator('.write-q textarea').count(),2);assert.equal(await p.locator('.reflect-sum .verdict').count(),3,'summary of the three judgments');assert.match(await p.locator('.reflect-sum').innerText(),/최종 조치/);
- assert.equal(await p.locator('.empty-note:visible').count(),2);assert.match(await p.locator('.empty-note').first().innerText(),/작성 안 함/);
+ const labels=(await p.locator('.write-q label').allInnerTexts()).map(t=>t.replace(/\s+/g,' '));const F=D.cases[k].reflect||D.reflect,q=D.reflect.keep[k],framed=(label,t)=>t.split('___').map(x=>x.trim()).filter(Boolean).every(x=>label.includes(x));assert.ok(framed(labels[0],F[q]),'frame '+q+' '+k+': '+labels[0]);assert.equal(labels.length,1,'one frame per case');assert.doesNotMatch(labels[0],/빈칸 ?(라고|가 필요)/,'josa fits either ending');
+ assert.equal(await p.locator('.write-q textarea').count(),1,'one write box per case (2026-12-02)');assert.equal(await p.locator('.reflect-sum .verdict').count(),3,'summary of the three judgments');assert.match(await p.locator('.reflect-sum').innerText(),/최종 조치/);
+ assert.equal(await p.locator('.empty-note:visible').count(),1);assert.match(await p.locator('.empty-note').first().innerText(),/작성 안 함/);
  for(const [q,t] of Object.entries(write||{})){await p.locator(`textarea[data-reflect="${q}"]`).fill(t);assert.equal((await state(p)).reflections[k][q],t,'autosaved '+q);}
- assert.equal(await p.locator('.empty-note:visible').count(),2-Object.keys(write||{}).length);
- if(write&&write.q1)assert.match(await p.locator('.count-n').first().innerText(),new RegExp('^'+write.q1.length+'자'));}
+ assert.equal(await p.locator('.empty-note:visible').count(),1-Object.keys(write||{}).length);
+ if(write&&write[q])assert.match(await p.locator('.count-n').first().innerText(),new RegExp('^'+write[q].length+'자'));}
 async function play(p,{tag,viewport,pick,judge,wrongFirst,shots,write={},note:finalNote='',notices={}}){
  const errors=[],external=[];p.on('pageerror',e=>errors.push(String(e)));p.on('request',r=>{if(!r.url().startsWith(url))external.push(r.url());});
  clicks=0;let judgments=0;
@@ -247,11 +247,11 @@ async function ending(p,finalNote){
 // 보고서: 사건 카드 다섯 + 마지막. 판단은 모두 글자로 정답/다시 볼 것, 빈 서술은 '작성 안 함', 사건 5 카드에 물어본 질문.
 async function reportCheck(p,write={},finalNote=''){
  const rep=await p.locator('.report').innerText(),cards=p.locator('.report .case-card'),s=await state(p);assert.equal(await cards.count(),6);
- for(const [i,k] of E.CASES.entries()){const t=await cards.nth(i).innerText();assert.match(t,new RegExp('사건 '+(i+1)));assert.match(t,/확인한 자료/);assert.match(t,/처음 조치[\s\S]*최종 조치/);assert.match(t,/후속 조사/);assert.match(t,/내 서술/);assert.equal((t.match(/내 판단:/g)||[]).length,4,'3 judgments + follow-up in case '+k);noticeShown(t,k,s,'report');}
+ for(const [i,k] of E.CASES.entries()){const t=await cards.nth(i).innerText();assert.match(t,new RegExp('사건 '+(i+1)));assert.match(t,/확인한 자료/);assert.match(t,/처음 조치[\s\S]*최종 조치/);assert.match(t,/후속 조사/);assert.match(t,/내 서술/);assert.equal((t.match(/내 판단:/g)||[]).length,[...s.judgments[k],s.follows[k].judgment].filter(x=>x&&x!=='legacy').length,'3 judgments + follow-up in case '+k+' (legacy ones show as not done — version 9)');noticeShown(t,k,s,'report');}
  {const t=await cards.nth(3).innerText();assert.match(t,/물어본 질문/);for(const q of s.asked)assert.ok(t.includes(D.cases.camp.asks.find(a=>a[0]===q)[1]),'asked '+q);}
  assert.doesNotMatch(await cards.nth(5).innerText(),/고른 질문/,'questions are in case 4');
- const right=(rep.match(/· 정답/g)||[]).length,again=(rep.match(/다시 볼 것/g)||[]).length;assert.equal(right+again,20,'every judgment marked in words');
- const empties=E.CASES.reduce((a,k)=>a+['q1','q2'].filter(q=>!(write[k]||{})[q]&&!s.reflections[k][q]).length,0)+(finalNote||s.finalNote?0:1);assert.equal((rep.match(/작성 안 함/g)||[]).length,empties,"empty answers show '작성 안 함'");
+ const right=(rep.match(/· 정답/g)||[]).length,again=(rep.match(/다시 볼 것/g)||[]).length;const judgedN=E.CASES.reduce((a,k)=>a+[...s.judgments[k],s.follows[k].judgment].filter(x=>x&&x!=='legacy').length,0);assert.equal(right+again,judgedN,'every judgment marked in words');
+ const empties=E.CASES.reduce((a,k)=>a+['q1','q2'].filter(q=>q===D.reflect.keep[k]||s.reflections[k][q]).filter(q=>!(write[k]||{})[q]&&!s.reflections[k][q]).length,0)+(finalNote||s.finalNote?0:1);assert.equal((rep.match(/작성 안 함/g)||[]).length,empties,"empty answers show '작성 안 함'");
  for(const k of E.CASES)for(const t of Object.values(write[k]||{}))assert.ok(rep.includes(t),'written reflection in report');if(finalNote)assert.ok(rep.includes(finalNote));
  assert.match(rep,/서버로 보내지 않아요/);assert.match(rep,/인쇄 창에서 대상을 ‘PDF로 저장’으로 고르세요/);
  return {right,again,empties};}
@@ -319,7 +319,7 @@ async function seedPage(p,obj){await p.goto(url);await p.evaluate(({KEY,obj})=>l
    assert.ok(f.ok,'text drawn with the bundled Pretendard web font '+JSON.stringify(f));results.checks.push({webFont:f.out.map(x=>`${x.sel} ${x.weight} ${x.font}`).join(' · ')+' · loaded '+f.faces.join(',')});console.log('ok web font',JSON.stringify(f.out));});
   await withPage(DESKTOP,p=>play(p,{tag:'desktop',viewport:DESKTOP,pick:{photo:'all',writing:'review',face:'release',camp:'accurate',share:'explain'},judge:right,wrongFirst:false,
    shots:['photo-check','photo-follow','writing-check-records','writing-follow','face-follow','camp-hook','camp-check-records','camp-check','camp-result','camp-follow','camp-notice','share-hook','share-check-records','share-check','share-result','share-follow','share-notice','end','notebook'],
-   write:{photo:{q1:'나는 AI의 자르기 기준 자료를 보고, 이 AI가 눈길이 모일 곳을 중심으로 잘랐다고 판단했다.'},face:{q2:'아직 확인하지 못한 것은 점검이 끝났는지이고, 그것을 알려면 점검 기록이 필요하다.'},camp:{q1:'나는 선발 기준표를 보고, 구청이 가려진 항목의 영향을 더 설명해야 한다고 판단했다.'},share:{q2:'내가 AI로 만든 것을 나눈다면, 공개 게시물에는 AI로 만들었고 실제와 다르다고 알리겠다.'}},note:'어떤 정보를 썼는지 먼저 물어볼래.'}));
+   write:{photo:{q2:'아직 확인하지 못한 것은 왜 오른쪽이 8점인지이고, 그것을 알려면 점수를 매긴 이유를 적은 기록이 필요하다.'},face:{q2:'아직 확인하지 못한 것은 점검이 끝났는지이고, 그것을 알려면 점검 기록이 필요하다.'},camp:{q1:'나는 선발 기준표를 보고, 구청이 가려진 항목의 영향을 더 설명해야 한다고 판단했다.'},share:{q2:'내가 AI로 만든 것을 나눈다면, 공개 게시물에는 AI로 만들었고 실제와 다르다고 알리겠다.'}},note:'어떤 정보를 썼는지 먼저 물어볼래.'}));
   await withPage(PHONE,p=>play(p,{tag:'phone',viewport:PHONE,pick:{photo:'auto',writing:'detector',face:'maintain',camp:'loud',share:'keep'},judge:()=>'confirmed',wrongFirst:true,
    shots:['photo-check','photo-follow','writing-check-records','face-follow','camp-hook','camp-check-records','camp-check','camp-result','camp-follow','share-hook','share-check-records','share-check','share-result','share-follow','end'],notices:{photo:'fix',writing:'wrong',face:'fix',camp:'fix',share:'fix'}}));
   // 휴대폰 390: 미리 알리기 화면(카드가 가장 많은 빵집, 이어하기 안내 없음)이 붙이기 전 한 화면 안팎
@@ -348,9 +348,9 @@ async function seedPage(p,obj){await p.goto(url);await p.evaluate(({KEY,obj})=>l
    assert.match(note,/1\. “이번 사진은[^”]*”\s*내 판단: 자료로는 알 수 없어 · 다시 볼 것 \(정리: 자료로 확인돼\)/);assert.match(note,/처음 조치\s*자동으로 자른 사진/);assert.match(note,/최종 조치\s*모두 나오는 사진/);
    await p.keyboard.press('Escape');assert.equal(await p.locator('dialog').isVisible(),false);
    await click(p,'header [data-act="settings"]');await click(p,'#modal-body [data-act="reset-ask"]');await click(p,'[data-act="reset"]');
-   const saved=JSON.parse(await p.evaluate(k=>localStorage.getItem(k),KEY));assert.equal((await state(p)).scene,0);assert.equal(saved.scene,0);assert.equal(saved.version,8);
+   const saved=JSON.parse(await p.evaluate(k=>localStorage.getItem(k),KEY));assert.equal((await state(p)).scene,0);assert.equal(saved.scene,0);assert.equal(saved.version,9);
    assert.equal(await p.evaluate(()=>localStorage.getItem('ethicity.player')),JSON.stringify({nickname:'테스트<b>'}),'shared player data untouched');
-   results.checks.push({saveResume:'mid-check and mid-judgment and mid-follow reload keep progress; rechoose keeps first; notebook lists judgments; reset clears only this game (version 8)'});
+   results.checks.push({saveResume:'mid-check and mid-judgment and mid-follow reload keep progress; rechoose keeps first; notebook lists judgments; reset clears only this game (version 9)'});
   });
   // 처음부터 다시 하기: '이름과 학번도 지우기'(기본 체크) — 체크면 함께 지우고, 풀면 이름·학번만 남긴다
   await withPage(PHONE,async p=>{const done=finishedState();done.reporter={name:'하늘',number:'10203'};
@@ -373,7 +373,7 @@ async function seedPage(p,obj){await p.goto(url);await p.evaluate(({KEY,obj})=>l
   // 이전 저장: version 1 revision 4 (scene 5 = 글 사건 시작), revision 3, 손상 저장
   await withPage(DESKTOP,async p=>{
    const r4={version:1,revision:4,scene:5,furthest:5,evidence:['photo-original','photo-rule'],judgments:{photo:'unknown',writing:null,face:null},cases:{photo:{first:'auto',final:'auto'},writing:{first:null,final:null},face:{first:null,final:null}},question:null,completed:false};
-   await seedPage(p,r4);let s=await state(p);assert.equal(s.version,8);assert.equal(E.caseKey(s.scene),'writing');assert.equal(E.stepOf(s.scene),'hook');
+   await seedPage(p,r4);let s=await state(p);assert.equal(s.version,9);assert.equal(E.caseKey(s.scene),'writing');assert.equal(E.stepOf(s.scene),'hook');
    assert.match(await p.locator('h1').innerText(),/의심 표시가 붙은 원고/);await click(p,'.step-nav [data-act="next"]');assert.equal(E.stepOf((await state(p)).scene),'check');
    await click(p,'header [data-act="notebook"]');assert.match(await p.locator('#modal-body').innerText(),/이전 저장에서 넘어와 아직 안 함/);
    await click(p,'#modal-body [data-act="revisit"][data-scene="2"]');assert.match(await p.locator('.judge .question-label').innerText(),/2\/3/);
@@ -385,16 +385,16 @@ async function seedPage(p,obj){await p.goto(url);await p.evaluate(({KEY,obj})=>l
   await withPage(DESKTOP,async p=>{
    const v2={version:2,scene:7,furthest:7,evidence:[...E.checks.photo],judgments:{photo:E.answers.photo.slice(),writing:[null,null,null],face:[null,null,null]},cases:{photo:{first:'auto',final:'all'},writing:{first:null,final:null},face:{first:null,final:null}},
     follows:{photo:{marks:Object.fromEntries(E.followMarks.photo.ids.map((id,i)=>[id,E.truth[i]])),judgment:'different'},writing:{marks:{},judgment:null},face:{marks:{},judgment:null}},question:null,completed:false};
-   await seedPage(p,v2);const s=await state(p);assert.equal(s.version,8);assert.equal(E.caseKey(s.scene),'writing');assert.equal(E.stepOf(s.scene),'check');
+   await seedPage(p,v2);const s=await state(p);assert.equal(s.version,9);assert.equal(E.caseKey(s.scene),'writing');assert.equal(E.stepOf(s.scene),'check');
    assert.deepEqual(s.reflections.photo,{q1:'',q2:''});assert.deepEqual(s.cases.photo,{first:'auto',final:'all'});
-   assert.equal(JSON.parse(await p.evaluate(k=>localStorage.getItem(k),KEY)).version,8,'same key, rewritten as version 8');
+   assert.equal(JSON.parse(await p.evaluate(k=>localStorage.getItem(k),KEY)).version,9,'same key, rewritten as version 9');
    await click(p,'.step-nav [data-act="back"]');await click(p,'.step-nav [data-act="back"]');assert.equal(E.stepOf((await state(p)).scene),'reflect','new reflection screen of the photo case can be opened');
-   assert.equal(await p.locator('.empty-note:visible').count(),2);
+   assert.equal(await p.locator('.empty-note:visible').count(),1);
    results.checks.push({v2Migration:'version 2 save at old scene 7 resumes at writing check as version 5 with empty reflections; photo reflection reachable'});});
   // version 3 저장(옛 장면 18 = 빵집 생각 정리, 서술 있음) → version 4: 세 사건 미리 알리기는 '아직 안 함', 이어하기는 그대로
   await withPage(DESKTOP,async p=>{const errors=[];p.on('pageerror',e=>errors.push(String(e)));
    const v3=oldSave(3);v3.scene=v3.furthest=18;v3.question=null;v3.completed=false;v3.reflections.face.q1='점검 기록';
-   await seedPage(p,v3);let s=await state(p);assert.equal(s.version,8);assert.equal(s.scene,E.sceneOf('face','reflect'));assert.equal(s.reflections.face.q1,'점검 기록');
+   await seedPage(p,v3);let s=await state(p);assert.equal(s.version,9);assert.equal(s.scene,E.sceneOf('face','reflect'));assert.equal(s.reflections.face.q1,'점검 기록');
    assert.ok(OLD3.every(k=>s.notices[k].posted==='legacy'));assert.equal(await p.locator('.step-nav [data-act="next"]').isDisabled(),false,'not blocked');
    await click(p,'header [data-act="notebook"]');assert.equal(await p.locator('#modal-body [data-act="revisit"]').filter({hasText:'미리 알리기 해 보기'}).count(),3);
    for(const [i,k] of OLD3.entries())noticeShown(await p.locator('#modal-body .case-card').nth(i).innerText(),k,s,'legacy notebook');
@@ -413,7 +413,7 @@ async function seedPage(p,obj){await p.goto(url);await p.evaluate(({KEY,obj})=>l
   for(const ver of [4,5])await withPage(WIDE,async p=>{const errors=[];p.on('pageerror',e=>errors.push(String(e)));
    const old=oldSave(4);old.scene=old.furthest=ver===4?23:37;old.question='unknown';old.completed=true;old.reflections.writing={q1:'작성 기록',q2:'검사 이유'};old.finalNote='먼저 물어볼래';old.reporter={name:'하늘',number:'10203'};
    if(ver===5){old.version=5;delete old.question;old.asked=['unknown','input'];for(const k of ['library','recommend']){old.judgments[k]=[null,null,null];old.cases[k]={first:null,final:null};old.follows[k]={marks:{},judgment:null};old.reflections[k]={q1:'옛 사건',q2:''};old.notices[k]={picked:[],posted:null};}old.evidence.push('library-guide','recommend-reason');}
-   await seedPage(p,old);await assets(p);let s=await state(p);assert.equal(s.version,8);assert.equal(s.scene,E.sceneOf('camp','hook'));assert.equal(s.completed,false);assert.deepEqual(s.asked,[]);
+   await seedPage(p,old);await assets(p);let s=await state(p);assert.equal(s.version,9);assert.equal(s.scene,E.sceneOf('camp','hook'));assert.equal(s.completed,false);assert.deepEqual(s.asked,[]);
    assert.match(await p.locator('h1').innerText(),/겨울 캠프 명단/);assert.match(await p.locator('.resume').innerText(),/이어서/);
    for(const k of OLD3)assert.deepEqual(s.notices[k],old.notices[k],'posted notices kept '+k);
    const opts={tag:'v'+ver,viewport:WIDE,pick:{camp:'quiet',share:'tag'},judge:right,wrongFirst:false,shots:[]};
@@ -436,10 +436,10 @@ async function seedPage(p,obj){await p.goto(url);await p.evaluate(({KEY,obj})=>l
     results.checks.push({noticeLayoutStart:`${tag}: before posting page ${m2.page}px / viewport ${m2.vh}px, post button bottom ${m2.post}`});
 }
    const at=JSON.parse(JSON.stringify(done));at.scene=E.sceneOf('photo','reflect');await seedPage(p,at);
-   const t1='나는 원본 사진 자료를 보고, 이 AI가 눈길이 모일 곳을 중심으로 잘랐다고 판단했다.';
-   await p.locator('textarea[data-reflect="q1"]').fill(t1);await p.reload({waitUntil:'domcontentloaded'});
-   assert.equal(await p.locator('textarea[data-reflect="q1"]').inputValue(),t1,'reflection survives reload');assert.equal((await state(p)).reflections.photo.q1,t1);
-   assert.equal(await p.locator('.empty-note:visible').count(),1,'only the empty box shows the note');
+   const t1='아직 확인하지 못한 것은 왜 오른쪽이 8점인지이고, 그것을 알려면 점수 이유 기록이 필요하다.';
+   await p.locator('textarea[data-reflect="q2"]').fill(t1);await p.reload({waitUntil:'domcontentloaded'});
+   assert.equal(await p.locator('textarea[data-reflect="q2"]').inputValue(),t1,'reflection survives reload');assert.equal((await state(p)).reflections.photo.q2,t1);
+   assert.equal(await p.locator('.write-q textarea').count(),1,'one box per case');assert.equal(await p.locator('.empty-note:visible').count(),0,'the filled box hides the note');
    await shot(p,`${tag}-reflect`,vp===PHONE);
    await click(p,'[data-act="to-report"]');assert.equal((await state(p)).scene,E.REPORT);assert.ok((await p.locator('#report-photo').innerText()).includes(t1));
    await click(p,`#report-writing [data-act="revisit"]`);assert.equal((await state(p)).scene,E.sceneOf('writing','reflect'),'edit jumps to that case');

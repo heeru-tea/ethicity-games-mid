@@ -16,14 +16,15 @@
   const buttons=Object.entries(D.stamps).map(([id,label])=>stampButton(act,id,label,picked,answer));
   return `<div class="stamps" role="group" aria-label="판단">${buttons.join('')}</div>`;
  }
- // 사건 5(혼자)의 판단 피드백은 '기록과 맞춰 보면: …' 한 줄(sum). 틀리면 같은 줄 끝에 '정리: …'.
+ // 사건 5(혼자)의 판단 피드백은 '기록과 맞춰 보면: …' 한 줄(sum). 틀리면 같은 줄 끝에 '정답: …'.
+ // 2026-12-02 플레이 검토 4: 판단 뒤에는 도장이 잠겨 다시 고를 수 없다 — 틀렸을 때 머리말은 ‘다시 보자’가 아니라 ‘정리하면’, 끝은 ‘정답: …’.
  function verdict(j,picked,answer){
-  if(j.sum)return picked===answer?j.sum:`${j.sum} 정리: ${D.stamps[answer]}.`;
-  return picked===answer?j.right:`${j.wrong} 정리: ${D.stamps[answer]}.`;
+  if(j.sum)return picked===answer?j.sum:`${j.sum} 정답: ${D.stamps[answer]}.`;
+  return picked===answer?j.right:`${j.wrong} 정답: ${D.stamps[answer]}.`;
  }
  function verdictBox(j,picked,answer){
   const wrong=picked!==answer;
-  const again=wrong&&!j.sum?'<p class="again-head">다시 보자</p>':'';
+  const again=wrong&&!j.sum?'<p class="again-head">정리하면</p>':'';
   return `<div class="finding${wrong?' again':''}" role="status">${again}<p>${esc(verdict(j,picked,answer))}</p></div>`;
  }
  // 지금 보여 줄 판단 문장: 방금 판단한 문장이 있으면 그 문장(피드백을 읽을 수 있게), 없으면 아직 안 한 첫 문장.

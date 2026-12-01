@@ -25,6 +25,8 @@
   if(D.cases[k].solo)say=kind==='conflict'?card.clash||'':'';
   else if(kind==='conflict')say=[N.fb.conflict[on?'in':'out'],card.clash].filter(Boolean).join(' ');
   else say=N.fb[kind][on?'in':'out'];
+  // note = 넣었든 뺐든 늘 덧붙는 한 줄(사건 3 ‘얼굴 인식을 써요’ — 알리는 것과 따로 동의가 필요할 수 있다, 2026-12-02)
+  if(card.note)say=[say,card.note].filter(Boolean).join(' ');
   const cls=good===false?'fb-again':good===null&&!on?'fb-plain':'fb-ok';
   return `<p class="card-fb ${cls}" id="fb-${card.id}"><span class="fb-tag">${mark} ${esc(N.kinds[kind])} · ${state_}</span>${say?' '+esc(say):''}</p>`;
  }
@@ -84,11 +86,14 @@
   if(opt==='blank')return fixOf(k).slots[slot.id].blank||F.blank;
   return cardText(k,opt);
  }
+ // 사건마다 다른 버튼 이름·안내(사건 5 = ‘고친 홍보문 붙이기’, 2026-12-02). story fix에 없으면 공통 문장.
+ const fixText=(k,name)=>fixOf(k)[name]||F[name];
  const draftText=(k,slot)=>slot.draft?`“${cardText(k,slot.draft)}”`:F.empty;
  // 칸 하나의 한 줄: story say(그 선택지만의 말) → 카드 종류의 한 줄(keep·drop은 초안 카드의 넣음·뺌, 틀린 비워 두기는 ‘꼭 필요 · 빠짐’ 말). 혼자(사건 5)는 부딪침 이유만.
  function slotSay(k,slot,opt,good){
   const X=fixOf(k);
-  if(D.cases[k].solo)return E.noticeKind(k,opt)==='conflict'?D.cases[k].notice.cards.find(c=>c.id===opt).clash||'':'';
+  // 혼자(사건 5): 틀린 칸은 이유 한 줄(fix.why — 2026-12-02 플레이 검토 9), 부딪침 카드는 그 이유, 맞힌 칸은 해설 없음.
+  if(D.cases[k].solo){if(!good&&X.why&&X.why[slot.id+':'+opt])return X.why[slot.id+':'+opt];return E.noticeKind(k,opt)==='conflict'?D.cases[k].notice.cards.find(c=>c.id===opt).clash||'':'';}
   if(X.say[opt])return X.say[opt];
   if(opt==='keep')return N.fb[E.noticeKind(k,slot.draft)].in;
   if(opt==='drop')return N.fb[E.noticeKind(k,slot.draft)].out;
@@ -138,14 +143,14 @@
   const fresh=!!posted&&sameChoice(posted,ns.choice);
   // 키보드 안내 한 줄(2026-11-14 검토): 칸 선택지는 라디오라 Tab이 칸마다 하나에만 멈춘다 — 방향키를 모르면 다른 선택지에 닿지 못한다.
   // 마우스가 있는 화면에서는 작게 늘 보이고, 터치 화면에서는 키보드 초점이 칸 안에 들어왔을 때만 보인다(style.css .fix-keys).
-  let b=`<div class="notice-intro">${noticeIntro(k)}</div><p class="task">${esc(F.task)}</p><p class="hint fix-keys">${esc(F.keys)}</p>`;
+  let b=`<div class="notice-intro">${noticeIntro(k)}</div><p class="task">${esc(fixText(k,'task'))}</p><p class="hint fix-keys">${esc(F.keys)}</p>`;
   b+=`<div class="fix-slots" role="group" aria-label="${esc(F.group)}">${slots.map((x,i)=>fixSlot(k,x,i,ns.choice,posted,fresh)).join('')}</div>`;
   const left=slots.filter(x=>!(x.id in ns.choice)).length;
   // 아직 다 안 골랐으면 남은 칸 수, 다 골랐고 한 번도 안 붙였으면 ‘한 번 붙이면 다음으로’.
   const need=left?`<p class="hint">${esc(F.need.split('{left}').join(left))}</p>`:E.noticeDone(S.state,k)?'':`<p class="hint">${esc(N.needPost)}</p>`;
-  b+=`<div class="notice-post-row">${btn(esc(posted?F.repostLabel:F.post),'notice-post',left?'disabled':'')}${need}</div>`;
+  b+=`<div class="notice-post-row">${btn(esc(posted?fixText(k,'repostLabel'):fixText(k,'post')),'notice-post',left?'disabled':'')}${need}</div>`;
   if(fresh)b+=fixVerdict(k,posted);
-  else if(posted)b+=`<p class="hint repost" role="status">${esc(F.repost)}</p>`;
+  else if(posted)b+=`<p class="hint repost" role="status">${esc(fixText(k,'repost'))}</p>`;
   return b;
  }
  // 고친 안내문(또는 초안)의 줄: 머리 줄(사건 5) + 칸마다 남는 문장

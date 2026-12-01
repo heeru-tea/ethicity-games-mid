@@ -76,15 +76,15 @@ async function limitCheck(){
  const MAX=E.TEXT_MAX,R=D.reflect,fill=s=>s.replace('{max}',MAX);
  await withPage({width:1280,height:800},stateAt('photo','reflect'),async p=>{
   await p.context().grantPermissions(['clipboard-read','clipboard-write']);
-  const box=()=>p.evaluate(()=>{const t=document.querySelector('#reflect-q1'),q=t.closest('.write-q');
+  const box=()=>p.evaluate(()=>{const t=document.querySelector('#reflect-q2'),q=t.closest('.write-q');
    return {value:t.value,count:q.querySelector('.count-n').textContent,note:q.querySelector('.limit-note').textContent,noteShown:!!q.querySelector('.limit-note').offsetParent,
-    state:TransparencyGame.getState().reflections.photo.q1,stored:JSON.parse(localStorage.getItem('ethicity.transparency.progress.v1')).reflections.photo.q1,
+    state:TransparencyGame.getState().reflections.photo.q2,stored:JSON.parse(localStorage.getItem('ethicity.transparency.progress.v1')).reflections.photo.q2,
     max:t.maxLength,desc:document.getElementById(t.getAttribute('aria-describedby'))?.innerText||''};});
   // 화면·상태·저장이 같고 글자 수 표시가 같은 단위인지
   const same=async(label,len)=>{const b=await box();assert.equal(b.value,b.state,label+': 화면 = 상태');assert.equal(b.value,b.stored,label+': 화면 = 저장');
    assert.equal(b.count,b.value.length+'자',label+': 글자 수');assert.doesNotMatch(b.value,LONE,label+': 반쪽 이모지 없음');if(len!==undefined)assert.equal(b.value.length,len,label+': 길이');return b;};
   const clear=async()=>{await p.keyboard.press('Control+A');await p.keyboard.press('Delete');};
-  await tabTo(p,a=>a.tag==='TEXTAREA'&&a.reflect==='q1');
+  await tabTo(p,a=>a.tag==='TEXTAREA'&&a.reflect==='q2');
   let b=await box();assert.equal(b.max,MAX);assert.match(b.desc,new RegExp(MAX+'자까지 쓸 수 있어요'));
   await p.keyboard.type('짧은 글');b=await same('짧은 글',4);assert.equal(b.note,'');assert.equal(b.noteShown,false);
   ok('입력칸 maxlength '+MAX+', 설명 연결(aria-describedby)에 상한 안내, 짧은 글은 안내 없음');
@@ -94,33 +94,33 @@ async function limitCheck(){
   await p.keyboard.insertText('다');b=await same('한글 4001번째',4000);assert.ok(b.value.endsWith('나'),'넘는 글자는 들어가지 않는다');assert.notEqual(b.note,'','넘쳤다고 알린다');
   const note4001=b.note;
   await p.keyboard.type('라');b=await same('꽉 찬 뒤 타자',4000);assert.notEqual(b.note,'');
-  await p.reload({waitUntil:'domcontentloaded'});await p.waitForSelector('#reflect-q1');b=await same('새로고침 뒤',4000);assert.equal(b.note,fill(R.full),'다시 열어도 꽉 찼다고 알린다');
+  await p.reload({waitUntil:'domcontentloaded'});await p.waitForSelector('#reflect-q2');b=await same('새로고침 뒤',4000);assert.equal(b.note,fill(R.full),'다시 열어도 꽉 찼다고 알린다');
   ok('한글 3999·4000·4001: 화면=상태=저장, 4000에서 안내 “'+fill(R.full)+'”, 4001번째는 안 들어가고 안내 “'+note4001+'”, 새로고침 뒤 4000자 그대로');
   // 지우면 안내가 사라진다
-  await p.locator('#reflect-q1').focus();await p.keyboard.press('Control+End');await p.keyboard.press('Backspace');b=await same('하나 지움',3999);assert.equal(b.note,'');assert.equal(b.noteShown,false);
+  await p.locator('#reflect-q2').focus();await p.keyboard.press('Control+End');await p.keyboard.press('Backspace');b=await same('하나 지움',3999);assert.equal(b.note,'');assert.equal(b.noteShown,false);
   // 이모지: 3999 + 😀(두 단위) → 반쪽을 남기지 않는다
   await p.keyboard.insertText('😀');b=await same('3999 + 이모지');assert.ok(b.value.length===3999||b.value.length===4000);assert.notEqual(b.note,'','이모지가 안 들어갔다고 알린다');
   const emojiLen=b.value.length;
   await clear();await p.keyboard.insertText('😀'.repeat(2000));b=await same('이모지 2000개',4000);assert.equal(b.note,fill(R.full));
   await p.keyboard.insertText('😀');b=await same('이모지 2001번째',4000);assert.notEqual(b.note,'');
-  await p.reload({waitUntil:'domcontentloaded'});await p.waitForSelector('#reflect-q1');b=await same('이모지 새로고침 뒤',4000);assert.equal(b.value,'😀'.repeat(2000));
+  await p.reload({waitUntil:'domcontentloaded'});await p.waitForSelector('#reflect-q2');b=await same('이모지 새로고침 뒤',4000);assert.equal(b.value,'😀'.repeat(2000));
   ok('이모지: 3999자 + 😀 → '+emojiLen+'자(반쪽 없음, 안내 있음), 😀×2000 = 4000자 그대로, 2001번째는 안 들어감, 새로고침 뒤 같음');
   // 붙여넣기: 5000자를 붙여 넣으면 4000자만 남고, 빠졌다고 알린다
-  await p.locator('#reflect-q1').focus();await clear();
+  await p.locator('#reflect-q2').focus();await clear();
   await p.evaluate(t=>navigator.clipboard.writeText(t),'붙여 넣은 긴 글 '.repeat(500));
   await p.keyboard.press('Control+V');b=await same('5000자 붙여넣기',4000);assert.equal(b.note,fill(R.over),'넘는 글이 빠졌다고 알린다');assert.equal(b.noteShown,true);
   const noteColor=await p.evaluate(()=>getComputedStyle(document.querySelector('.limit-note')).color);
   await p.screenshot({path:path.join(shotDir,'review-limit-1280.png')});
-  await p.reload({waitUntil:'domcontentloaded'});await p.waitForSelector('#reflect-q1');b=await same('붙여넣기 새로고침 뒤',4000);
+  await p.reload({waitUntil:'domcontentloaded'});await p.waitForSelector('#reflect-q2');b=await same('붙여넣기 새로고침 뒤',4000);
   // 앞에 글이 있을 때 넘치는 붙여넣기(가운데에 끼워 넣기)
-  await p.locator('#reflect-q1').focus();await clear();await p.keyboard.insertText('가'.repeat(3990));await p.keyboard.press('Control+Home');
+  await p.locator('#reflect-q2').focus();await clear();await p.keyboard.insertText('가'.repeat(3990));await p.keyboard.press('Control+Home');
   await p.evaluate(t=>navigator.clipboard.writeText(t),'나'.repeat(30));await p.keyboard.press('Control+V');
   b=await same('3990자 앞에 30자 붙여넣기',4000);assert.equal(b.note,fill(R.over));assert.ok(b.value.startsWith('나'.repeat(10)+'가'),'들어갈 수 있는 10자만 들어간다: '+b.value.slice(0,14));
   ok('붙여넣기 5000자 → 4000자 + 안내 “'+fill(R.over)+'”(글자색 '+noteColor+'), 새로고침 뒤 같음, 가운데 끼워 넣기도 같음');
   // maxlength를 거치지 않는 넣기(스크립트·자동 채우기): 화면 코드가 같은 길이로 맞춘다
-  await p.locator('#reflect-q1').fill('가'.repeat(4001));b=await same('스크립트로 4001자',4000);assert.equal(b.note,fill(R.over));
-  await p.locator('#reflect-q1').fill('가'.repeat(3999)+'😀');b=await same('스크립트로 3999 + 이모지',3999);assert.equal(b.note,fill(R.over));
-  await p.locator('#reflect-q1').fill('내 생각 😀');b=await same('짧게 고침',7);assert.equal(b.note,'');
+  await p.locator('#reflect-q2').fill('가'.repeat(4001));b=await same('스크립트로 4001자',4000);assert.equal(b.note,fill(R.over));
+  await p.locator('#reflect-q2').fill('가'.repeat(3999)+'😀');b=await same('스크립트로 3999 + 이모지',3999);assert.equal(b.note,fill(R.over));
+  await p.locator('#reflect-q2').fill('내 생각 😀');b=await same('짧게 고침',7);assert.equal(b.note,'');
   ok('maxlength를 거치지 않는 입력(4001자, 3999자+이모지)도 화면에서 같은 길이로 잘리고 알림');
  });
  // 마지막 서술 칸

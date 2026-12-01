@@ -24,7 +24,7 @@ button.link{min-height:0;padding:0;border:0;background:none;color:#8c4008;text-d
 header{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1240px;margin:auto;padding:14px 32px;border-bottom:1px solid var(--border)}
 .brand{font-weight:800;color:var(--text);text-decoration:none}
 nav{display:flex;gap:8px}
-nav button{font-size:.88rem;padding:6px 14px;min-height:42px}
+nav button{font-size:.88rem;padding:6px 14px;min-height:44px}
 main{max-width:1240px;margin:auto;padding:24px 32px 40px}
 footer{max-width:1240px;margin:auto;padding:16px 32px;display:flex;justify-content:space-between;gap:16px;font-size:.8rem;color:var(--muted);border-top:1px solid var(--border)}
 .skip{position:fixed;top:-100px;z-index:20;background:#fff;padding:10px}.skip:focus{top:5px}
@@ -397,7 +397,7 @@ dialog .case-card{margin:12px 0}
 /* 사건 4·5(2026-11-08): 무대 화면 카드, 혼자 안내, 대출 기록·점수표, 모임 안내·시간표, 친구 추천 목록 */
 .stage-screen{position:absolute;right:5%;top:8%;width:34%;display:flex;flex-direction:column;gap:2px;padding:8px 12px;background:#14202ee6;color:#f4f1e8;border:2px solid #3b4a5c;border-radius:8px;font-size:.85rem;line-height:1.35;z-index:1}
 .stage-screen .screen-head{font-size:.72rem;font-weight:800;color:#c9d3df;letter-spacing:.02em}
-.stage-screen .screen-line{font-weight:700}
+.stage-screen .screen-line{font-weight:700;word-break:keep-all} /* 휴대폰에서 ‘뒷산에/서’처럼 낱말 안에서 줄이 바뀌던 것(2026-12-02) */
 .stage-screen .screen-flag{color:#14202e;background:#f8d45b;border-radius:4px;padding:0 6px;margin-top:2px;width:fit-content}
 .stage-screen.phone{right:3%;left:auto;top:6%;width:30%;border-radius:14px;border-width:3px;z-index:4}
 .solo-note{font-weight:800;color:var(--text);background:var(--surface);border:1.5px solid #c9b88f;border-radius:10px;padding:8px 12px;margin:0 0 12px}
@@ -471,7 +471,7 @@ div.sky-art.hillReal{background:radial-gradient(1.5px 1.5px at 25% 20%,#fff 60%,
 .sky-art.small{width:7rem;margin:6px 0}
 .compare-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .compare-pair .document{margin:0}
-.compare-pair .segment{font-size:1rem}
+.compare-pair .segment{font-size:1rem;word-break:keep-all}
 .place{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:6px 10px 8px}
 .place dt{font-weight:800;font-size:.9rem;color:var(--muted)}
 .place dd{margin:0}

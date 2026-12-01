@@ -61,6 +61,11 @@
   if(cs.final&&S.state.furthest>=E.sceneOf(k,'choose'))links.push(go('이 사건 다시 골라 보기','choose'));
   return links;
  }
+ // 서술 칸은 사건마다 하나(D.reflect.keep, 2026-12-02 플레이 검토 8). 숨긴 칸에 이전에 쓴 글이 있으면 그 칸도 화면·수첩·보고서에 계속 보인다(옛 글이 사라지지 않게).
+ function reflectQs(k){
+  const keep=D.reflect.keep[k],r=S.state.reflections[k];
+  return ['q1','q2'].filter(q=>q===keep||r[q]!=='');
+ }
  function caseCard(k,mode){
   const c=D.cases[k];
   const cs=S.state.cases[k];
@@ -83,7 +88,7 @@
   if(isReport||S.state.notices[k].posted!==null||S.state.furthest>=E.sceneOf(k,'notice'))h+=group(N.report,noticeSummary(k));
   if(isReport||S.state.furthest>=E.sceneOf(k,'reflect')){
    const F=c.reflect||D.reflect;
-   h+=group('내 서술',written(F.q1,r.q1)+written(F.q2,r.q2));
+   h+=group('내 서술',reflectQs(k).map(q=>written(F[q],r[q])).join(''));
   }
   const links=cardLinks(k,isReport);
   if(links.length)h+=`<div class="card-links">${links.join('')}</div>`;
@@ -106,5 +111,5 @@
   send({type:'revisit',scene:Number(b.dataset.scene)});
  };
 
- Object.assign(UI,{group,caseCard,reflectSummary});
+ Object.assign(UI,{group,caseCard,reflectSummary,reflectQs});
 })();

@@ -163,8 +163,7 @@
     h:head(meta,D.reflect.title),
     v:reflectSummary(k),
     b:`<p class="hint lead">${esc(D.reflect.lead)}</p>`
-     +writeBox('reflect-q1',F.q1,r.q1,'data-reflect="q1"')
-     +writeBox('reflect-q2',F.q2,r.q2,'data-reflect="q2"')
+     +UI.reflectQs(k).map(q=>writeBox('reflect-'+q,F[q],r[q],`data-reflect="${q}"`)).join('')
      +nav(true,back)
    };
   },
@@ -176,6 +175,7 @@
     h:head(meta,e.title),
     v:stage(0,['moa','lulu','dami'],{boxes:'window'}),
     b:lines(e.lines)+line(e.closing,'moa')
+     +(e.terms||[]).map(t=>`<p class="ending-term">${esc(t)}</p>`).join('')
      +`<p class="ending-quote">${esc(e.quote)}</p>`
      +writeBox('final-note',D.reflect.finalPrompt,S.state.finalNote,'data-note',3)
      +nav(true,btn('나의 조사 보고서 보기','next','','primary'))
