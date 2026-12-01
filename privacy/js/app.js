@@ -28,7 +28,7 @@
   var player = S.readPlayer('');
   player.storedNick = player.source === 'stored' ? player.nickname : '';
   var progress = { v: 1, run: null, explored: {}, endingsSeen: [], pos: null };
-  var settings = { speed: 'normal', reduceMotion: false, look: null, sound: false, nickname: '', joystick: true, helpPlaces: [], helpFold: false }; // joystick: 터치 기기 가상 조이스틱 표시(2026-11-02)
+  var settings = { speed: 'normal', reduceMotion: false, look: null, sound: false, nickname: '', joystick: true, helpPlaces: [], helpFold: false, walkSkip: false }; // joystick: 터치 기기 가상 조이스틱 표시(2026-11-02)
   // helpPlaces·helpFold(2026-11-09 지시서 C5): 조작 안내를 본 장소(장면 그림 id, 최대 3개)·접었는지 — 세 번째 장소에 들어서면 접고, 메뉴 '조작 안내 다시 보기'로 다시
   var NAME_MAX = 10;
   // 이 게임에서만 쓰는 이름(공통 플레이어 정보가 없을 때). 제어 문자·앞뒤 공백을 빼고 10자까지
@@ -99,6 +99,7 @@
       settings.joystick = st.joystick !== false;
       settings.helpPlaces = Array.isArray(st.helpPlaces) ? st.helpPlaces.filter(function (x) { return typeof x === 'string'; }).slice(0, 3) : [];
       settings.helpFold = st.helpFold === true;
+      settings.walkSkip = st.walkSkip === true; // 2026-12-02 메뉴 '걷기 건너뛰기'(기본 꺼짐) — 옛 저장에는 없음 = 꺼짐
     } else if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       settings.reduceMotion = true;
     }
@@ -1058,7 +1059,7 @@
     var box = el('div', 'event-card');
     var h = el('h3');
     h.appendChild(el('span', 'event-topic', ev.topic));
-    h.appendChild(document.createTextNode(ev.title));
+    h.appendChild(document.createTextNode(' ' + ev.title)); // 2026-12-02 검토: 주제와 제목 사이 공백(화면은 flex 세로라 안 보이고, 복사·글자 읽기에서 붙지 않게)
     box.appendChild(h);
     var ul = el('ul');
     E.eventOutcomes(story, eventId, run).forEach(function (t) { ul.appendChild(rich('li', null, fill(t))); });
@@ -1221,8 +1222,11 @@
           return c ? fill(c.text) : null;
         }).filter(Boolean);
         var li = add(el('li', 'finale-choice'));
+        // 2026-12-02: 칸 사이 공백 글자(grid라 화면에는 안 그려짐) — 복사·글자 읽기에서 날짜·제목·선택이 붙지 않게
         li.appendChild(el('span', 'finale-date', eventDate(e, hs[0] && hs[0].scene)));
+        li.appendChild(document.createTextNode(' '));
         li.appendChild(el('span', 'finale-ev', story.events[e].title));
+        li.appendChild(document.createTextNode(' '));
         li.appendChild(el('span', 'finale-pick', texts.length ? texts.join(' → ') : '—'));
         picks.appendChild(li);
       });
@@ -1357,7 +1361,7 @@
       var entries = run.history.filter(function (h) { return story.scenes[h.scene].event === g.key; });
       var sec = el('section', 'path-group');
       var h2 = el('h2', null, g.title);
-      if (g.topic) { h2.appendChild(el('span', 'event-topic', g.topic)); }
+      if (g.topic) { h2.appendChild(document.createTextNode(' ')); h2.appendChild(el('span', 'event-topic', g.topic)); } // 2026-12-02: 제목과 주제 사이 공백(복사·글자 읽기)
       sec.appendChild(h2);
       entries.forEach(function (h) {
         var sc = story.scenes[h.scene];
@@ -1458,7 +1462,7 @@
         var ul = el('ul');
         t.items.forEach(function (it) {
           var li = el('li');
-          if (it.head) li.appendChild(el('span', 'rcard-ev', it.head));
+          if (it.head) { li.appendChild(el('span', 'rcard-ev', it.head)); li.appendChild(document.createTextNode(' ')); } // 2026-12-02: 제목과 결과 사이 공백(grid라 화면에는 안 그려짐)
           li.appendChild(el('span', 'rcard-out', fill(it.text)));
           ul.appendChild(li);
         });
@@ -1531,6 +1535,11 @@
   function closeOverlay(id) {
     $(id).hidden = true;
     var back = focusBack[id]; focusBack[id] = null;
+    // 2026-12-02 검토(다온): 걷기·장면 중 메뉴를 닫으면 초점이 메뉴 버튼에 남아, 안내대로 Space(말 걸기)를 누르면 메뉴가 다시 열렸다
+    //   → 게임 화면(지도 캔버스, tabindex=-1)으로 돌려준다. Space·Enter는 걷기에서는 말 걸기, 대화창·메시지에서는 넘기기로 이어진다.
+    //   (확인 창을 취소해 메뉴로 돌아가는 동작은 그대로 — 그때는 메뉴를 다시 연다)
+    var cv = $('m-canvas');
+    if (id === 'menu' && (current === 'v-map' || current === 'v-game') && visibleEl(cv)) { cv.focus({ preventScroll: true }); return; }
     if (visibleEl(back)) back.focus({ preventScroll: true });
     else if (visibleEl($('btn-menu'))) $('btn-menu').focus({ preventScroll: true }); // 돌아갈 곳이 사라졌으면(숨었으면) 보이는 메뉴 버튼으로 — BODY에 두지 않는다
   }
@@ -1594,6 +1603,7 @@
     $('opt-motion').checked = settings.reduceMotion;
     $('opt-sound').checked = settings.sound;
     $('opt-joystick').checked = settings.joystick;
+    $('opt-walkskip').checked = settings.walkSkip;
     $('opt-joystick-row').hidden = !window.PrivacyMap.isTouch(); // PC(터치 없음)에서는 조이스틱이 없으니 설정도 숨김
   }
 
@@ -1683,6 +1693,7 @@
     $('opt-motion').addEventListener('change', function () { settings.reduceMotion = $('opt-motion').checked; applySettings(); saveSettings(); });
     $('opt-sound').addEventListener('change', function () { settings.sound = $('opt-sound').checked; settings.soundSet = true; saveSettings(); if (settings.sound) sfx('msg', true); }); // 켜면 알림음 미리듣기
     $('opt-joystick').addEventListener('change', function () { settings.joystick = $('opt-joystick').checked; saveSettings(); window.PrivacyMap.setJoystick(); });
+    $('opt-walkskip').addEventListener('change', function () { settings.walkSkip = $('opt-walkskip').checked; saveSettings(); window.PrivacyMap.setWalkSkip(); });
     $('btn-menu-home').addEventListener('click', function () { $('menu').hidden = true; renderStart(); });
     $('btn-menu-help').addEventListener('click', function () { settings.helpFold = false; settings.helpPlaces = []; applyHelp(); saveSettings(); closeOverlay('menu'); }); // 다시 두 장소 동안 보임
     $('btn-menu-restart').addEventListener('click', function () {
@@ -1750,6 +1761,7 @@
     instant: function () { return settings.speed === 'instant'; },
     reduceMotion: function () { return settings.reduceMotion; },
     joystick: function () { return settings.joystick; },
+    walkSkip: function () { return settings.walkSkip; }, // 2026-12-02 메뉴 '걷기 건너뛰기' → 걷는 동안 '목적지로 바로 가기' 버튼
     onPlace: onPlace,
     loadPos: function () { return progress.pos; },
     savePos: function (p) { progress.pos = p; clearTimeout(posTimer); posTimer = setTimeout(saveProgress, 400); },

@@ -50,7 +50,7 @@
         <h1 id="start-title" class="logo series-title"><span class="title-ink share-word"><span class="title-text">공유한</span><img src="assets/title-type/share.png" alt="" aria-hidden="true" onload="this.parentElement.classList.add('is-ready')" onerror="this.parentElement.classList.remove('is-ready')"></span><svg class="title-share-bubble" viewBox="0 0 18 18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 2.5h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H8l-4 3v-3H3a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1Z"/><path d="M5 6h8M5 9h5"/></svg> <span class="title-ink moment-word"><span class="title-text">순간</span><img src="assets/title-type/moment.png" alt="" aria-hidden="true" onload="this.parentElement.classList.add('is-ready')" onerror="this.parentElement.classList.remove('is-ready')"></span></h1>
         <p class="lead">친구의 사진·번호·캡처를 <strong>어디까지 공유할지</strong>, 내가 고르는 이야기.</p>
         <ul class="start-facts" aria-label="게임 한눈에">
-          <li>사건 9개</li><li>엔딩 4개</li><li>15~20분</li>
+          <li>사건 9개</li><li>엔딩 4개</li><li>약 30분</li>
         </ul>
       </header>
 
@@ -107,7 +107,7 @@
     <!-- 2. 무대: 맵 위에서 걷기·장면·장 전환이 모두 벌어진다 -->
     <div id="stage" class="stage" hidden>
       <div class="map-wrap" id="m-wrap">
-        <canvas id="m-canvas" aria-label="학교와 마을 지도. 방향키로 걷고 Space로 말을 겁니다."></canvas>
+        <canvas id="m-canvas" tabindex="-1" aria-label="학교와 마을 지도. 방향키로 걷고 Space로 말을 겁니다."></canvas>
       </div>
       <header class="hud" id="hud">
         <div class="hud-left">
@@ -149,7 +149,7 @@
         <div id="joy" class="joy" hidden aria-hidden="true"><div class="joy-base"><div class="joy-knob"></div></div></div>
         <div class="map-controls">
           <button id="btn-map-act" class="btn" type="button">말 걸기 · 조사하기</button>
-          <!-- 교사 확인용: ?debug=1 일 때만 보인다(일반 플레이는 걸어서만) -->
+          <!-- 메뉴 '걷기 건너뛰기'를 켰을 때(또는 교사 확인용 ?debug=1) 보인다 — 기본은 걸어서만 -->
           <button id="btn-map-skip" class="btn ghost" type="button" hidden>목적지로 바로 가기</button>
         </div>
         <p class="small mute map-help">방향키나 WASD 키로 걷고 스페이스 키로 말 걸기. 휴대폰·태블릿은 왼쪽 아래 조이스틱으로 걷거나 가고 싶은 곳을 누르세요. 반짝이는 출구로 나가면 다음 장소예요. <span class="ico-quest" role="img" aria-label="목적지 표시(느낌표 핀)"></span>는 다음 목적지(사람이면 머리 위), <span class="ico-talk" role="img" aria-label="물음표 말풍선"></span>는 해도 되고 안 해도 되는 대화예요.</p>
@@ -294,6 +294,7 @@
       <label class="setting check"><input type="checkbox" id="opt-motion"> 움직임 줄이기 (화면 효과 끄기)</label>
       <label class="setting check"><input type="checkbox" id="opt-sound"> 효과음 (메시지 알림음 · 선택 소리)</label>
       <label class="setting check"><input type="checkbox" id="opt-bgm" checked> 배경음악 (이어폰을 쓸 때 추천)</label>
+      <label class="setting check"><input type="checkbox" id="opt-walkskip"> 걷기 건너뛰기 (바로 가기 버튼)</label>
       <label class="setting check" id="opt-joystick-row"><input type="checkbox" id="opt-joystick" checked> 조이스틱 표시 (휴대폰·태블릿, 화면 왼쪽 아래)</label>
       <div class="menu-actions">
         <button id="btn-menu-help" class="btn" type="button">조작 안내 다시 보기</button>

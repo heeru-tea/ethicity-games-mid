@@ -55,7 +55,25 @@
     slip_count: { count: ['slip.e2', 'slip.e5', 'slip.e6', 'slip.e7'] },
     slip_fixed: 'slip.e2 && fix.e2 || slip.e5 && fix.e5 || slip.e6 && fix.e6 || slip.e7 && fix.e7',
     grave_harm: 'e2shot=asked && e2post=group || e2post=story || e2fix=no || e3=capture || e4=forward || e4b=blame || e5j=jiho || e6=post || e6b=cap|deny || e7=join || e7b=none || e8=crew || e9=share', // e8=crew(2026-11-14 교사 결정): 친구들을 모아 같이 나가자고 한 것 = 남을 위험하게 한 일 → A 불가(예방 A는 story.js 엔딩 A 조건의 e8!=crew)
-    recovered: 'slip_count=1 && slip_fixed && !grave_harm'
+    recovered: 'slip_count=1 && slip_fixed && !grave_harm',
+
+    /* 엔딩 본문 분기(2026-12-02 검토 — 판정·확률과 무관, 엔딩 D·C의 문장만 가른다)
+     *   sought_help = 어른·제도에 도움을 청했다: 위협이 남지 않았고(e8_unresolved_threat 아님) 도움 2번 이상,
+     *     또는 1번이어도 그것이 사건 4에서 새봄에게 뜻을 물은 것(e4b=ask, 친구를 도운 것)만은 아님
+     *   open.<사건> = 남의 정보를 퍼뜨린 일(harmed_others) 가운데 그 사건에서 지우거나 내리게 하는 수습을 하지 않은 것
+     *     e2 올린 사진 → 내림(e2fix sorry|all) · e3 지호 캡처 → 지워 달라 하고 털어놓음(full) · e4 가짜 영상 전달 → 털어놓고 지워 달라 함(confess)
+     *     e6 하늘 계정 게시 → 털어놓고 지움(own) · e6b DM 캡처 전달 → 수습하는 선택이 없음 · e7 민준 번호 → 글을 지우게 함(help|del) · e9 신상 공유 → 내림(del)
+     *   harm_open = 그 개수(0이면 퍼뜨린 일마다 수습함) · self_risk = 내가 위험한 상황에 놓였던 일(story.seriousSplit 첫 줄과 같은 기준) */
+    sought_help: '!e8_unresolved_threat && help>=2 || !e8_unresolved_threat && help>=1 && e4b!=ask',
+    'open.e2': 'e2post=story|group && e2fix!=sorry|all',
+    'open.e3': 'e3=capture && e3fix!=full',
+    'open.e4': 'e4=forward && e4b!=confess',
+    'open.e6': 'e6=post && e6b!=own',
+    'open.e6cap': 'e6b=cap',
+    'open.e7': 'e7=join && e7b!=help|del',
+    'open.e9': 'e9=share && e9b!=del',
+    harm_open: { count: ['open.e2', 'open.e3', 'open.e4', 'open.e6', 'open.e6cap', 'open.e7', 'open.e9'] },
+    self_risk: 'e8=meet|crew || alone_meet || e8_confrontation=fight'
   };
   function computed(key, state) {
     var c = COMPUTED[key];

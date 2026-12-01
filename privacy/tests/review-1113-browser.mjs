@@ -156,7 +156,7 @@ try {
           ok(inMenu, tag + ' 다시 열린 메뉴에서도 Tab이 메뉴 안에 머묾');
           await p.keyboard.press('Escape'); await p.waitForTimeout(150);
           f = await focusInfo();
-          ok(!f.menuOpen && f.id === 'btn-menu' && f.shown, tag + ' → Escape 한 번 더 = 메뉴 닫힘, 초점은 메뉴 버튼', f);
+          ok(!f.menuOpen && f.id === 'm-canvas' && f.shown, tag + ' → Escape 한 번 더 = 메뉴 닫힘, 초점은 게임 화면(m-canvas, 2026-12-02)', f);
         }
       }
       // 확인은 그대로: 처음부터 다시 하기 → 처음부터 → 게임이 다시 시작, 초점이 BODY가 아님

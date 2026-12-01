@@ -287,6 +287,7 @@ body[data-view="v-map"] .app, body[data-view="v-game"] .app, body[data-view="v-c
 .mission { font-size: 1rem; font-weight: 700; margin: 0; line-height: 1.5; }
 .mission-label { font-family: var(--pixel); font-size: .72rem; font-weight: 400; color: var(--text-mute); margin-right: 6px; }
 .mission:focus { outline: none; }
+#m-canvas:focus { outline: none; } /* 2026-12-02: 메뉴를 닫으면 초점이 지도로 돌아온다(tabindex -1, 스크립트로만) — 지도 전체에 테두리를 두르지 않는다(h1·.mission과 같은 방식) */
 .hud .bar-actions .btn { background: rgba(255, 255, 255, .94); border: 2px solid var(--text); }
 body[data-view="v-map"] #g-chap { display: none; }
 body[data-view="v-game"] #m-time, body[data-view="v-game"] #m-area, body[data-view="v-game"] .mission { display: none; }

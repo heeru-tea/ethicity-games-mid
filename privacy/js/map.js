@@ -6,7 +6,7 @@
  *   터치 기기: 왼쪽 아래 가상 조이스틱(8방향·밀어낸 거리로 걷기/빠르게, 메뉴 '조이스틱 표시'로 끔). 키보드와 같은 tryStep을 탄다.
  * 2026-11-02 모바일: 출입구 칸은 길찾기(WD.findPath)가 밟는 순간 건너편으로 옮겨 '목표 칸'으로 삼을 수 없었다 →
  *   탭은 tapPath()가 문 옆 칸까지 간 뒤 문 쪽으로 한 걸음, 막힌 칸을 누르면 가장 가까운 갈 수 있는 칸(문 우선). 문 옆에서 말 걸기 버튼 = 나가기.
- *   목적지로 바로 가기는 ?debug=1(교사 확인용)에서만. 대신 목적지 쪽 출구가 반짝이고, 화면 밖이면 가장자리 핀+화살표.
+ *   목적지로 바로 가기는 메뉴 '걷기 건너뛰기'를 켰을 때(2026-12-02) 또는 ?debug=1(교사 확인용)에서만. 대신 목적지 쪽 출구가 반짝이고, 화면 밖이면 가장자리 핀+화살표.
  * 2026-11-03 플레이테스트: 출구 핀은 출입구 묶음 가운데에 고정(drawExitPin, 내 캐릭터·이름표를 피해 움직이지 않음) · 문을 지나면 남은 길·입력을 버리고 한 박자 멈춤(finishStep) ·
  *   방금 지나온 출입구는 버튼이 가리키지 않음(arrived) · 대화 중 두 인물을 좌우로 살짝 밀어 그림(nudge) · 이름표·?·말풍선 겹침 규칙(drawTags·clearMark·drawOneBubble) ·
  *   줄여 그리는 장면(SCENES[].bg, drawOuter) · 침대에 누운 모습(pose 'lie').
@@ -61,7 +61,7 @@
   var me = { x: 0, y: 0, dir: 'down', fx: 0, fy: 0, moving: false, t: 0, from: null, to: null, door: null, frame: 0 };
   var held = [], queued = null, path = null, actOnArrive = false, busy = false;
   // 디버그: ?debug=1 = 걷는 칸·막힘·출입구·조사 지점 색 표시 + '목적지로 바로 가기' 버튼(교사 확인용), ?debug=grid = 색 표시만
-  var DEBUG = { grid: false, skip: false };
+  var DEBUG = { grid: false, skip: false, skipShow: false };
   // 가상 조이스틱: on = 손가락이 닿아 있음, dx·dy = 방향(-1~1), mag = 밀어낸 정도(0~1). lastAxis = 대각선에서 번갈아 걷기용
   // live = ENTER를 넘어 입력 중, walking = 이번 입력에서 걷기 시작함(살짝 민 첫 입력 구분), sector = 지금 방향 'h'|'v'|'d', pushAt = 입력이 시작된 때
   var joy = { on: false, dx: 0, dy: 0, mag: 0, lastAxis: null, id: null, start: null, rest: null, live: false, walking: false, sector: null, pushAt: 0 };
@@ -559,8 +559,13 @@
 
   // 목적지로 바로 가기: 일반 플레이에서는 버튼이 숨겨져 있고(index.html hidden) ?debug=1에서만 보인다(교사 확인용).
   //   검증 프로브(?probe=…)는 숨은 버튼을 눌러 사건 장면으로 빨리 간다. 도착 처리(말 걸기 → o.onEnter)는 걸어서 온 것과 같다.
+  // 2026-12-02 검토(다온: 첫 등굣길 약 170걸음): 메뉴 '걷기 건너뛰기'(settings.walkSkip, 기본 꺼짐)를 켜면 일반 플레이에서도 이 버튼이 보인다.
+  //   도착 뒤 말 걸기 → 장면은 걸어온 것과 같다. 건너뛰면 지나가며 뜨는 인사(castLines)·선택 대화(?)는 못 보지만 이야기·점수와는 무관하다
+  //   (오프닝 새봄 인사는 하늘·지호를 못 만났으면 met → alt 문장)
+  function skipOn() { return DEBUG.skip || !!(o && o.walkSkip && o.walkSkip()); }
+  function syncSkip() { $('btn-map-skip').hidden = !(DEBUG.skipShow || (o && o.walkSkip && o.walkSkip())); }
   function skipToTarget() {
-    if (mode !== 'walk' || !DEBUG.skip) return;
+    if (mode !== 'walk' || !skipOn()) return;
     if (busy) return;
     var p = routeToTarget();
     if (!p) { say('지금은 그곳으로 갈 수 없어요.'); return; }
@@ -1631,7 +1636,8 @@
     var qs = location.search;
     DEBUG.grid = /[?&]debug=(1|grid)(&|$)/.test(qs);       // 걷는 칸 겹쳐 보기
     DEBUG.skip = /[?&]debug=1(&|$)/.test(qs) || /[?&]probe=/.test(qs); // 바로 가기: 교사 확인(?debug=1)·검증 프로브만
-    $('btn-map-skip').hidden = !/[?&]debug=1(&|$)/.test(qs); // 일반 플레이(프로브 포함)에서는 안 보인다 — 걸어서만
+    DEBUG.skipShow = /[?&]debug=1(&|$)/.test(qs); // ?debug=1이면 늘 보인다
+    syncSkip(); // 일반 플레이는 메뉴 '걷기 건너뛰기'를 켰을 때만 보인다(프로브 ?probe=는 숨은 버튼을 눌러 씀)
     window.PRIVACY_DEBUG_GRID = DEBUG.grid; // 옛 이름(다른 검사용). 2026-11-02: 옛 정규식 끝 단어 경계 기호가 글자 BS(0x08)로 깨져 ?debug=grid가 안 먹던 것 고침
     canvas = $('m-canvas'); wrap = $('m-wrap');
     ctx = canvas.getContext('2d');
@@ -1669,6 +1675,7 @@
     init: init, show: show, hide: hide, stage: stage, bubble: bubbleFor, clearBubbles: clearBubbles,
     isTouch: isTouch,
     setJoystick: function () { if (!joyShown()) joyRelease(); joyLayout(); }, // 메뉴 '조이스틱 표시'가 바뀌면
+    setWalkSkip: function () { syncSkip(); }, // 메뉴 '걷기 건너뛰기'가 바뀌면(2026-12-02)
     debugMode: function () { return { grid: DEBUG.grid, skip: DEBUG.skip }; },
     // 검증용(읽기 전용 + 경로 계산)
     debug: {
