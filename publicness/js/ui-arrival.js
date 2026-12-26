@@ -143,7 +143,7 @@
   // 1단계 처음(아직 안 봄)이거나, 어느 단계든 도움말 ‘첫 노선 안내 다시 보기’를 눌렀을 때
   function coachOn(A) { var s = A.s; return s && s.stage === 'plan' && document.body.dataset.screen === 'plan' && ((s.phase === 1 && !s.tutorialSeen) || A.coachReplay || A._coachDoneUntil > Date.now()); }
   function hasRoute(s) { return s.draft.routes.some(function (r) { return r.nodes.length >= 2; }); }
-  function closeCoach(mark) { var A = app(); if (mark && A.s) { A.s.tutorialSeen = true; A.save(); } A.coachReplay = false; A._coachDoneUntil = 0; ['#first-coach', '#coach-finger'].forEach(function (q) { var n = $(q); if (n) n.remove(); }); clearInterval(coachTimer); coachTimer = null; }
+  function closeCoach(mark) { var A = app(); if (mark && A.s) { A.s.tutorialSeen = true; A.save(); } A.coachReplay = false; A._coachDoneUntil = 0; ['#first-coach', '#coach-finger'].forEach(function (q) { var n = $(q); if (n) n.remove(); }); clearInterval(coachTimer); coachTimer = null; setTimeout(function () { var A2 = app(); if (A2 && A2.s) serviceCoach(A2); }, 350); /* 첫 노선 안내가 닫힌 뒤 공공서비스 배지 안내 차례 */ }
   function step(A) {
     var s = A.s, ids = S.visibleNodeIds(s), pick = function (want, not) { return ids.indexOf(want) >= 0 && want !== not ? want : ids.filter(function (x) { return x !== not; })[0]; };
     if (A._coachDoneUntil > Date.now()) return { kind: 'done', text: '첫 노선이 생겼어요. 대기 버스가 바로 달려요.', target: null };
@@ -182,6 +182,38 @@
     var t = $('#first-coach-text'); if (t.textContent !== st.text) t.textContent = st.text;
     place(A, st);
     if (!coachTimer) coachTimer = setInterval(function () { if (!coachOn(app())) { closeCoach(false); return; } if (coachDismiss(app())) { closeCoach(true); return; } if (A._replayFrom && Date.now() - A._replayFrom > 8000) { A._replayFrom = null; closeCoach(true); return; } place(app(), step(app())); }, 400);
+  }
+  /* ── 공공서비스 배지 첫 안내(2026-12-09) ──
+   * 지도 배지가 ‘4/6’ 한 줄로 줄며 보상 금액이 지도에서 빠졌다 → 1단계 계획 화면에서 배지가 처음 보일 때 말풍선 한 번 ‘하루 6번 서면 +20,000원’.
+   * 첫 노선 안내(#first-coach)가 떠 있는 동안은 기다렸다가 그 뒤에. 본 것은 seenTips.serviceBadge(PB.Minimal.markTip — 뜨는 순간 저장, 새로고침 뒤 안 나옴).
+   * 닫기·8초·계획 화면을 떠나면 사라진다. 자리 = 배지가 붙은 이름표 가까이에서 정류장·이름표·얼굴·노선 손잡이·배너를 안 가리는 곳. 떠 있는 동안 배지에 테두리(#stage.svc-coach-on) */
+  var svcTimer = null;
+  function closeService() { clearTimeout(svcTimer); svcTimer = null; var n = $('#service-coach'), st = $('#stage'); if (n) n.remove(); if (st) st.classList.remove('svc-coach-on'); }
+  function serviceBadge() { var list = [].filter.call(document.querySelectorAll('#net-layer .net-label .net-service'), function (b) { return b.getBoundingClientRect().width > 0; }); return list.filter(function (b) { return b.closest('.net-label').dataset.node === 'F'; })[0] || list[0] || null; }
+  function placeService(A) {
+    var box = $('#service-coach'), stage = $('#stage'), badge = serviceBadge(); if (!box || !stage || !badge) return;
+    var sr = stage.getBoundingClientRect(), lr = badge.closest('.net-label').getBoundingClientRect(), W = stage.clientWidth, H = stage.clientHeight, bw = box.offsetWidth, bh = box.offsetHeight, M = 6;
+    var L = { x: lr.left - sr.left, y: lr.top - sr.top, w: lr.width, h: lr.height }, key = W + 'x' + H + '|' + Math.round(L.x) + ',' + Math.round(L.y) + '|' + bw;
+    if (box.dataset.placed === key) return;
+    var rects = mapRects(A).concat(domRects(stage, '#route-buses .route-bus, #stage > #map-banner, #map-people .map-person, #minimal-toast'));
+    var clamp = function (c) { return { x: Math.max(M, Math.min(W - bw - M, c.x)), y: Math.max(M, Math.min(H - bh - M, c.y)) }; }, cx = L.x + L.w / 2, cy = L.y + L.h / 2;
+    var cands = [{ x: cx - bw / 2, y: L.y - bh - 6 }, { x: cx - bw / 2, y: L.y + L.h + 6 }, { x: L.x + L.w + 8, y: cy - bh / 2 }, { x: L.x - bw - 8, y: cy - bh / 2 }, { x: L.x, y: L.y - bh - 6 }, { x: L.x + L.w - bw, y: L.y - bh - 6 }, { x: L.x, y: L.y + L.h + 6 }, { x: L.x + L.w - bw, y: L.y + L.h + 6 }].map(clamp);
+    for (var gx = M; gx <= W - bw - M; gx += 8) for (var gy = M; gy <= H - bh - M; gy += 8) cands.push({ x: gx, y: gy });
+    var best = cands.reduce(function (b, c) { var k = coverCost(rects, c, bw, bh) + Math.hypot(c.x + bw / 2 - cx, c.y + bh / 2 - cy) * 0.1; return !b || k < b.k - 0.1 ? { c: c, k: k } : b; }, null);
+    box.style.left = Math.round(best.c.x) + 'px'; box.style.top = Math.round(best.c.y) + 'px'; box.dataset.placed = key;
+  }
+  function serviceCoach(A) {
+    var s = A.s, Mi = PB.Minimal;
+    if ($('#service-coach')) { if (!s || s.stage !== 'plan' || document.body.dataset.screen !== 'plan') closeService(); else placeService(A); return; }
+    if (!s || !Mi || !Mi.tipSeen || Mi.tipSeen('serviceBadge') || !Mi.tipText('serviceBadge')) return;
+    if (s.stage !== 'plan' || s.phase !== 1 || document.body.dataset.screen !== 'plan' || coachOn(A) || $('#first-coach') || document.querySelector('dialog[open]') || !netReady(A) || !serviceBadge()) return;
+    var box = el('div', { id: 'service-coach', 'class': 'first-coach is-compact is-line service-coach', role: 'note' });
+    box.appendChild(el('p', { id: 'service-coach-text', 'class': 'coach-text' }, Mi.tipText('serviceBadge')));
+    var x = el('button', { type: 'button', id: 'service-coach-close', 'class': 'btn btn-ghost coach-close', 'aria-label': '공공서비스 안내 닫기' }, '닫기');
+    x.addEventListener('click', closeService); box.appendChild(x);
+    $('#stage').appendChild(box); $('#stage').classList.add('svc-coach-on');
+    Mi.markTip('serviceBadge'); placeService(A);
+    svcTimer = setTimeout(closeService, 8000);
   }
   // 손가락은 정류장 위에. 말풍선은 정류장·이름표·얼굴·번호 원·노선 손잡이를 가리지 않는 자리(지도 틀 안) 중 가리키는 정류장에 가까운 곳
   /* P1-1 재수정(2026-11-02 검증): 1280×800(지도 589×396)·390×844(374×300)에서는 260×124 상자가 놓일 빈자리가 없어 구도심 시장·산업·일자리 정류장을 덮었다.
@@ -253,7 +285,9 @@
     if (s) rows.push(['버스·노선', '이번 단계는 버스 ' + s.owned + '대 · 노선 최대 ' + S.routeLimit(s) + '개로 운영해요. 출발하면 ' + A.clock(0) + '~' + A.clock(cfg.bus.window) + '의 하루 운행이 시작돼요.']);
     if (cfg.river) rows.push(['강 건너기', '강을 건너는 구간(외곽 마을·복지관 쪽)은 다리로 돌아가서, 지도에서 보는 것보다 ' + cfg.river.factor + '배 멀어요. 시간·연료비 모두 그만큼 더 들어요.']);
     rows.push(['기본 지원', '기본 제공 차량 1대마다 ' + A.won(F.basePerBus) + '(보유비 대당 ' + A.won(F.holding) + '의 일부) · 보유비는 쉬어도 들어요.']);
-    rows.push(['공공서비스 수행분', s ? PB.UI.Econ.conditionText(s) : '외곽 마을·병원에 실제로 달리는 버스가 운행 시간 안에 ' + F.service.minStops + '회 이상 정차하면 곳마다 ' + A.won(F.service.amount) + '(승객 수와 무관, 단계 정산 때 지급)']);
+    var svcTip = PB.Minimal && PB.Minimal.tipText ? PB.Minimal.tipText('serviceBadge') : ''; /* 2026-12-09: 지도 배지 첫 안내와 같은 문장 — 아이콘 칸(#help-service-text)과 규칙 표 */
+    var svcLine = $('#help-service-text'); if (svcLine && svcTip) svcLine.textContent = svcTip;
+    rows.push(['공공서비스 수행분', (svcTip ? svcTip + '. ' : '') + (s ? PB.UI.Econ.conditionText(s) : '외곽 마을·병원에 실제로 달리는 버스가 운행 시간 안에 ' + F.service.minStops + '회 이상 정차하면 곳마다 ' + A.won(F.service.amount) + '(승객 수와 무관, 단계 정산 때 지급)')]);
     rows.push(['추가 임차', '이번 단계에만 1대 ' + A.won(F.lease.fee) + ', 최대 ' + F.lease.perPhase + '대 · 다음 단계에 자동으로 다시 빌리지 않아요.']);
     if (s) rows.push(['재정 규칙', A.financeRuleText(s)]);
     if (cfg.service && cfg.service.maxWait != null) rows.push(['대기 기준', '한 번 이동에 버스를 ' + A.duration(cfg.service.maxWait) + ' 넘게 기다리면 그날은 세지 않아요.']);
@@ -269,11 +303,11 @@
     var screen = document.body.dataset.screen;
     // 계획·운행이 아닌 화면: 지도 밖(알림 줄·지도 옆 칸)에 놓였던 알림은 지도 안으로 돌려놓는다(지도와 함께 숨음)
     var tn = $('#minimal-toast'), st0 = $('#stage'); if (tn && st0 && screen !== 'plan' && screen !== 'run' && tn.parentNode !== st0) { resetInto(tn, st0); delete tn.dataset.placed; }
-    if (screen !== 'plan') { ['#map-banner', '#first-coach', '#coach-finger'].forEach(function (q) { var n = $(q); if (n) n.remove(); }); clearInterval(coachTimer); coachTimer = null; var ap = arrivalPhase(A); if (A.net) A.net.setOptions({ newNodes: ap ? ap.changes.places.map(function (n) { return n.id; }) : [], newAt: ap ? (ap.perf || 0) : 0 }); return; }
-    banner(A); newMarks(A); coach(A); brief(A);
+    if (screen !== 'plan') { closeService(); ['#map-banner', '#first-coach', '#coach-finger'].forEach(function (q) { var n = $(q); if (n) n.remove(); }); clearInterval(coachTimer); coachTimer = null; var ap = arrivalPhase(A); if (A.net) A.net.setOptions({ newNodes: ap ? ap.changes.places.map(function (n) { return n.id; }) : [], newAt: ap ? (ap.perf || 0) : 0 }); return; }
+    banner(A); newMarks(A); coach(A); brief(A); serviceCoach(A);
   }
   // 지도를 다시 그릴 때마다(틀 크기·카메라가 바뀐 뒤) 손가락·말풍선 자리를 다시 맞춘다
   // 카메라가 자리 잡는 중(net ready=false)에는 배너·알림 자리를 정하지 않는다 — 이름표가 배치된 뒤 한 번
-  function layout() { var A = app(); if (!A.s) return; if ($('#first-coach')) place(A, step(A)); if (!netReady(A)) return; if ($('#map-banner')) placeBanner(A); placeToast(); }
+  function layout() { var A = app(); if (!A.s) return; if ($('#first-coach')) place(A, step(A)); if (!netReady(A)) return; if (document.body.dataset.screen === 'plan') serviceCoach(A); if ($('#map-banner')) placeBanner(A); placeToast(); }
   PB.Arrival = { render: render, layout: layout, fillHelp: fillHelp, dismissBanner: dismissBanner, closeCoach: closeCoach, placeToast: placeToast };
 })(window);

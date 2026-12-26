@@ -162,7 +162,7 @@ try {
     const circles = await stopCircles(page);
     assert.deepEqual(circles.filter(s => hit(arr.b, s)).map(s => s.id), [], '단계 배너가 정류장을 가리지 않음');
     assert.match(arr.newText, /새 정류장/); assert.deepEqual(circles.filter(s => s.id !== 'H' && hit(arr.n, s)).map(s => s.id), [], '새 정류장 배지가 다른 정류장과 안 겹침');
-    assert.ok(arr.service.some(x => /^F \d\/6회 · 6회면 \+20,000원$/.test(x)) && arr.service.some(x => /^D /.test(x)), '공공서비스 정차 횟수 ' + arr.service.join(' | '));
+    assert.ok(arr.service.some(x => /^F (\d\/6|6\/6 ✓)$/.test(x)) /* 2026-12-09 배지 한 줄 */ && arr.service.some(x => /^D /.test(x)), '공공서비스 정차 횟수 ' + arr.service.join(' | '));
     // 예상 수지 내역(누르면)
     await page.locator('#minimal-profit').click(); await page.waitForTimeout(200);
     const detail = await page.locator('#minimal-profit-detail').innerText();

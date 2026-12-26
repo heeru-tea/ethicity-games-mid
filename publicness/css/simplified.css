@@ -9,8 +9,7 @@
 .route-tab-status { display:block; text-align:center; font-size:12px; font-weight:500; }
 .service-progress { font-weight:700; font-variant-numeric:tabular-nums; }
 .service-reward { font-size:.85em; font-weight:400; }
-.net-service .service-reward { display:block; }
-.net-service { white-space:nowrap; text-align:left; }
+.net-service { white-space:nowrap; text-align:center; }
 #game-review { max-width:48rem; margin:auto; padding-bottom:90px; }
 #game-review .review-case { margin:20px 0; }
 #game-review p { line-height:1.7; }

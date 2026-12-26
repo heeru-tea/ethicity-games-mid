@@ -34,12 +34,19 @@
     return PB.Names.route(num) + ' · 한 바퀴 ' + km(len) + ' · 버스 ' + n + '대 · 약 ' + app().duration(E.headway(s, num, n)) + ' 간격 · 운영·연료 약 ' + won(row ? row.cost : 0) +
       ' · 운임 약 ' + won(row ? row.fare : 0) + ' → 손익 ' + signed(row ? row.profit : 0) + ' (기본 수요 기준 예상)';
   };
+  // 지도 배지용 짧은 금액: 20,000 → ‘2만’, 15,000 → ‘1.5만’. 천 원 단위로 안 떨어지거나 1만 원 미만이면 원래 표기(‘8,000원’)
+  E.shortWon = function (n) { var m = n / 10000; return n >= 10000 && Math.round(m * 10) === m * 10 ? m + '만' : won(n); };
   // Presentation only: counts are capped visually, raw stops remain available in the title.
   E.serviceProgress = function(c, count, state) {
     var met=count>=c.need, progress=Math.min(count,c.need)+'/'+c.need+'회';
     var reward=state==='paid'&&c.met?'+'+won(c.amount)+' 지급':met?(state==='expected'?'보상 '+won(c.amount)+' · 달성 예상':'달성'):'보상 '+won(c.amount);
     if(state==='expected')progress='예상 '+progress;
-    return {progress:progress,reward:reward,done:met,text:c.label+' · '+progress+' · '+reward,title:c.label+' · '+(state==='expected'?'예상 ':'')+'정차 '+count+'회 / 목표 '+c.need+'회 · '+reward};
+    /* 2026-12-09 지도 배지 한 줄(표시만): badge = 지도 이름표 옆 글자. 못 채움 ‘4/6’ · 계획 중 달성 예상 ‘6/6 ✓’(goal, 보상 금액은 아직 안 보임) ·
+     * 실제로 채움(운행 중 N번째 정차 뒤·결과·학기 마무리) ‘✓ +2만’(paid). reserve = 그 화면에서 가장 넓은 글자(배지 폭을 처음부터 잡아 이름표가 안 움직이게).
+     * 금액은 c.amount에서 만든다. progress·reward·text·title(재정 상세 목록·title 속성)은 예전 그대로 */
+    var goal=c.need+'/'+c.need+' ✓',gain='✓ +'+E.shortWon(c.amount),paid=met&&state!=='expected'&&(state!=='paid'||!!c.met);
+    return {badge:paid?gain:met&&state==='expected'?goal:Math.min(count,c.need)+'/'+c.need,goal:goal,reserve:state==='expected'?goal:gain,paid:paid,
+      progress:progress,reward:reward,done:met,text:c.label+' · '+progress+' · '+reward,title:c.label+' · '+(state==='expected'?'예상 ':'')+'정차 '+count+'회 / 목표 '+c.need+'회 · '+reward};
   };
   E.conditions = function (k, expected) {
     var ul = el('ul', { 'class': 'plain service-checks' });

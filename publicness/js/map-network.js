@@ -163,11 +163,12 @@
           if (pf.tier === 'lo' && pf.free > 0) { var fr = document.createElement('span'); fr.className = 'net-free'; fr.textContent = '무임 ' + pf.free + '명'; el.appendChild(fr); } }
         if (st.newNodes.indexOf(id) >= 0) { var nb = document.createElement('span'); nb.className = 'net-new'; nb.textContent = narrow ? '새' : '새 정류장'; el.appendChild(nb); el.classList.add('is-new'); }
         // P1-4(2026-11-02): 공공서비스 정류장(외곽 마을·병원 등)은 계획 중에도 정차 횟수와 지원금 조건을 이름표 옆에(6회를 채우면 색이 바뀜)
-        if (st.service[id]) { var sv = document.createElement('span'); sv.className = 'net-service' + (st.service[id].done ? ' done' : ''); var progress=document.createElement('strong'),reward=document.createElement('span');progress.className='service-progress';progress.textContent=st.service[id].progress||st.service[id].text;reward.className='service-reward';reward.textContent=st.service[id].reward||'';sv.append(progress,reward); sv.title = st.service[id].title || sv.textContent; el.appendChild(sv);
-          // 정차 횟수 글이 짧아져도(6회 채움 ✓) 처음 폭을 지켜 이름 글자가 움직이지 않게(P1-5 ②)
+        /* 2026-12-09: 배지는 한 줄 — 숫자만(‘4/6’), 계획 중 달성 예상 ‘6/6 ✓’(.done 연한 초록), 실제로 채우면 ‘✓ +2만’(.paid). 보상 줄(.service-reward)은 지도에서 뺐다.
+         * 자세한 글(예상·회·보상 금액)은 title에 그대로. 글자가 바뀌어도 이름이 안 움직이게 그 화면에서 가장 넓은 글자(reserve) 폭을 처음부터 잡는다 */
+        if (st.service[id]) { var svd = st.service[id], sv = document.createElement('span'); sv.className = 'net-service' + (svd.done ? ' done' : '') + (svd.paid ? ' paid' : ''); var progress = document.createElement('strong'), svText = svd.badge || svd.progress || svd.text; progress.className = 'service-progress'; progress.textContent = svText; sv.appendChild(progress); sv.title = svd.title || svd.text || svText; el.appendChild(sv);
           if (keep.svc[id]) sv.style.minWidth = keep.svc[id] + 'px'; }
         labels.appendChild(el);
-        if (sv && !keep.svc[id]) keep.svc[id] = sv.getBoundingClientRect().width;
+        if (sv && !keep.svc[id]) { var svW = sv.getBoundingClientRect().width; if (svd.reserve && svd.reserve !== svText) { progress.textContent = svd.reserve; svW = Math.max(svW, sv.getBoundingClientRect().width); progress.textContent = svText; } keep.svc[id] = svW; sv.style.minWidth = svW + 'px'; }
         var baseW = el.getBoundingClientRect().width;
         if (st.showWait && !pillW) { var probe = document.createElement('span'); probe.className = 'net-wait'; probe.textContent = '👤 88'; el.appendChild(probe); pillW = el.getBoundingClientRect().width - baseW; el.removeChild(probe); }
         if (st.showWait && wait > 0) {

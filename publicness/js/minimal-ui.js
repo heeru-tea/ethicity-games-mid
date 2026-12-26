@@ -9,6 +9,8 @@
  function won(n){return PB.Narrative.won(n);}
  var tips={bus:'버스 칩을 노선 위로 옮겨 보세요.',cut:'선을 두 번 누르면 그 구간만 지워져요.',/* 2026-11-09 교사 플레이테스트 3: 구간 지우기를 몰랐음 — 첫 노선 뒤 버스 안내 다음에 한 번 */
   service:function(){var c=cfgNow(),F=c.finance.service,s=PB.App&&PB.App.s,list=F.stops.filter(function(x){return !s||x.fromPhase<=s.phase;}).map(function(x){return x.label;});return list.join('·')+'에 버스가 '+F.minStops+'번 이상 서면 곳마다 '+won(F.amount)+'을 받아요.';},
+  /* 2026-12-09: 지도 배지에서 보상 줄을 뺀 대신 — 1단계에서 배지가 처음 보일 때 말풍선 한 번(ui-arrival serviceCoach, seenTips.serviceBadge) + 도움말 */
+  serviceBadge:function(){var F=cfgNow().finance.service;return F?'하루 '+F.minStops+'번 서면 +'+won(F.amount):'';},
   lease:'빌린 버스는 이번 단계만 써요.',
   subsidy:function(){var F=cfgNow().finance;return '기본 지원은 버스 1대에 '+won(F.basePerBus)+', 보유비는 1대에 '+won(F.holding)+'이에요.';},
   finance:function(){var s=PB.App&&PB.App.s;return s&&PB.Session.financeRule(s)==='balance-streak'?'누적 잔액이 '+PB.Session.NEGATIVE_LIMIT+'번 연속 0원 미만이면 운영 계약이 끝나요. 마지막 단계가 끝난 뒤 0원 미만이어도 파산이에요.':'마지막 단계가 끝난 뒤 누적 잔액이 0원 미만이면 파산이에요.';},
@@ -33,10 +35,42 @@
  function project(id){var n=PB.App.nodeXY(id);return PB.App.view.project(n.x,n.y);}
  var lastSvc='{}';
  function setService(map){var k=JSON.stringify(map);if(k===lastSvc||!PB.App||!PB.App.net)return;lastSvc=k;PB.App.net.setOptions({service:map});}
+ /* 2026-12-09 공공서비스 배지(표시만): 운행 중 실제 정차가 기준(6번째)에 닿는 순간 배지 위로 ‘+20,000원’이 1초쯤 떠올랐다 사라지고(#service-pops), 그 뒤 배지는 ‘✓ +2만’.
+  * 움직임 줄이기(prefers-reduced-motion)면 떠오르는 효과 없이 바로 ‘✓ +2만’. 새로고침·이어하기로 이미 채운 상태에서 들어오면 효과 없음(처음 본 횟수는 기준만 삼는다).
+  * 결과·학기 마무리 지도는 그 단계 정산 기록(history)으로 같은 배지 */
+ var svcRun={res:null,list:[],counts:{},sig:''},popUntil={};
+ function reduced(){return !!(root.matchMedia&&root.matchMedia('(prefers-reduced-motion: reduce)').matches);}
+ function svcCount(res,id,t){return res.timelines.reduce(function(n,tl){return n+(tl.visits||[]).filter(function(v){return v.kind==='stop'&&v.node===id&&v.t<=t;}).length;},0);}
+ function svcEntry(c,count,state){var data=PB.UI.Econ.serviceProgress(c,count,state),hold=data.paid&&state==='pending'&&popUntil[c.id]>performance.now();
+  return {text:data.progress+' · '+data.reward,progress:data.progress,reward:data.reward,badge:hold?data.goal:data.badge,reserve:data.reserve,done:data.done,paid:data.paid&&!hold,title:data.title};}
+ function clearPops(){var l=$('#service-pops');if(l)l.replaceChildren();popUntil={};}
+ function pop(c){
+  var stage=$('#stage'),layer=$('#service-pops');if(!stage)return;if(!layer){layer=el('div');layer.id='service-pops';layer.setAttribute('aria-live','polite');stage.append(layer);}
+  var n=el('div','service-pop','+'+won(c.amount));n.dataset.node=c.id;n.title=c.label+' 공공서비스 +'+won(c.amount);layer.append(n);
+  var sr=stage.getBoundingClientRect(),b=document.querySelector('#net-layer .net-label[data-node="'+c.id+'"] .net-service'),r=b&&b.getBoundingClientRect(),p=project(c.id);
+  var cx=r&&r.width?r.left-sr.left+r.width/2:p.left,top=r&&r.width?r.top-sr.top:p.top-12,w=n.offsetWidth,h=n.offsetHeight;
+  /* 지도 틀 밖으로 잘리지 않게: 좌우는 틀 안으로, 위는 떠오를 거리(12px)까지 남긴다 */
+  n.style.left=Math.round(Math.max(4,Math.min(stage.clientWidth-w-4,cx-w/2)))+'px';n.style.top=Math.round(Math.max(16,top-h-3))+'px';
+  setTimeout(function(){n.remove();},1100);
+ }
+ function runService(s){
+  var res=s.current&&s.current.result,rs=PB.UI.runState&&PB.UI.runState();if(s.stage!=='run'||!res||!rs)return null;
+  var fresh=svcRun.res!==res;if(fresh){svcRun={res:res,list:(PB.UI.Econ.plan(s).k.service||[]),counts:{},sig:''};clearPops();}
+  var out={},sig=[];svcRun.list.forEach(function(c){var n=svcCount(res,c.id,rs.tf),was=svcRun.counts[c.id];
+   if(!fresh&&was!=null&&was<c.need&&n>=c.need&&!reduced()){popUntil[c.id]=performance.now()+1000;pop(c);setTimeout(signals,1040);}
+   svcRun.counts[c.id]=n;out[c.id]=n;sig.push(Math.min(n,c.need));});
+  svcRun.sig=sig.join(',');return out;
+ }
+ // 500ms마다 도는 signals보다 촘촘히(120ms) 정차 횟수만 보고, 바뀐 순간에 다시 그린다 — 6번째 정차와 배지가 어긋나지 않게
+ function serviceTick(){var s=PB.App&&PB.App.s,res=s&&s.current&&s.current.result,rs=PB.UI.runState&&PB.UI.runState();if(!s||s.stage!=='run'||!res||!rs||svcRun.res!==res||document.body.dataset.screen!=='run')return;
+  var sig=svcRun.list.map(function(c){return Math.min(svcCount(res,c.id,rs.tf),c.need);}).join(',');if(sig!==svcRun.sig)signals();}
  var profitOpen=false;
  function signals(){
   var layer=$('#minimal-signals'),s=PB.App.s;if(!layer)return;layer.replaceChildren();var oldProfit=$('#minimal-profit');if(oldProfit)oldProfit.remove();
-  if(!root.MINIMAL_UI||full||!s||!['plan','run'].includes(document.body.dataset.screen)){setService({});return;}
+  var scr=document.body.dataset.screen;
+  if(root.MINIMAL_UI&&!full&&s&&(scr==='result'||scr==='ending')){var hl=s.history&&s.history[s.history.length-1],paidMap={};
+   ((hl&&hl.metrics&&hl.metrics.costs&&PB.Metrics.costParts(hl.metrics.costs).service)||[]).forEach(function(c){paidMap[c.id]=svcEntry(c,c.stops,'paid');});clearPops();setService(paidMap);return;}
+  if(!root.MINIMAL_UI||full||!s||!['plan','run'].includes(scr)){clearPops();setService({});return;}
   var E=PB.UI.Econ,expected=E.plan(s),k=expected.k,profit=el('div','minimal-profit');profit.dataset.profit=k.total;profit.id='minimal-profit';
   /* 금액 표시(2026-11-01): 노선이 없으면 숫자 대신 흐린 안내 / 운행 중에는 ‘지금까지’(운임·비용이 들어오는 대로, UI.Econ.live) + 옆에 작게 ‘예상’ */
   var sign=function(n){n=Math.round(n);return (n>0?'+':'')+n.toLocaleString('ko-KR');},run=s.stage==='run'&&s.current&&s.current.result&&PB.UI.runState&&PB.UI.runState(),live=run&&E.live?E.live(s,PB.UI.runState().tf):null;
@@ -57,12 +91,11 @@
    profit.addEventListener('mouseenter',function(){ul.hidden=false;});profit.addEventListener('mouseleave',function(){ul.hidden=!profitOpen;});}
   $('.map-toolbar').append(profit);
   if(s.stage==='plan'&&s.phase>1&&PB.App.phaseChanges&&PB.App.phaseChanges(s).buses>0)tip('phaseCost');
-  var svc={},F=s.config.finance.service;
+  var svc={},F=s.config.finance.service,live6=runService(s);if(!live6)clearPops();
   (k.service||[]).forEach(function(c){var p=project(c.id),count=c.stops;
-   if(s.stage==='run'&&s.current&&s.current.result){var time=PB.UI.runState().tf;count=s.current.result.timelines.reduce(function(n,tl){return n+(tl.visits||[]).filter(function(v){return v.kind==='stop'&&v.node===c.id&&v.t<=time;}).length;},0);}
+   if(live6&&live6[c.id]!=null)count=live6[c.id];else if(s.stage==='run')count=0;
    var ring=el('div','minimal-service');ring.style.left=p.left+'px';ring.style.top=p.top+'px';ring.setAttribute('role','img');var svcText=count>=c.need?c.need+'/'+c.need+'회 달성('+count+'회 정차)':count+'/'+c.need+'회 정차';ring.setAttribute('aria-label',c.label+' 공공서비스 '+svcText);ring.title=ring.getAttribute('aria-label');
-   var data=PB.UI.Econ.serviceProgress(c,count,s.stage==='plan'?'expected':s.stage==='result'||s.stage==='ending'?'paid':'pending');
-   svc[c.id]={text:data.progress+' · '+data.reward,progress:data.progress,reward:data.reward,done:data.done,title:data.title};
+   svc[c.id]=svcEntry(c,count,s.stage==='plan'?'expected':s.stage==='result'||s.stage==='ending'?'paid':'pending');
    for(var i=0;i<c.need;i++){var bar=el('i',i<count?'filled':'');bar.style.transform='rotate('+(i*360/c.need)+'deg) translateY(-27px)';ring.append(bar);}if(count>=c.need)ring.append(el('b',null,'✓'));layer.append(ring);
   });
   setService(svc);
@@ -112,9 +145,9 @@
    function move(p){if(Math.hypot(p.clientX-x,p.clientY-y)>7)clear();}document.addEventListener('pointerup',clear);document.addEventListener('pointercancel',clear);document.addEventListener('pointermove',move);
   });
   new MutationObserver(function(){var m=$('#map-plan-message');if(m&&m.textContent!==lastMessage){lastMessage=m.textContent;if(root.MINIMAL_UI&&!full)toast(lastMessage);}var r=$('#run-status');if(r&&r.textContent!==lastRunStatus){lastRunStatus=r.textContent;if(root.MINIMAL_UI&&!full&&!$('#run-statusbar-text'))toast(lastRunStatus);/* 상태 줄(#run-statusbar)이 있으면 알림으로 또 띄우지 않는다 */}}).observe($('#panel'),{childList:true,subtree:true,characterData:true});
-  new ResizeObserver(signals).observe(stage);setInterval(function(){if(PB.App.s&&PB.App.s.stage==='run'){signals();emergency();if($('#emergency-dialog'))tip('fix');}},500);
+  new ResizeObserver(signals).observe(stage);setInterval(serviceTick,120);setInterval(function(){if(PB.App.s&&PB.App.s.stage==='run'){signals();emergency();if($('#emergency-dialog'))tip('fix');}},500);
   refresh();
  }
- PB.Minimal={set:set,text:text,refresh:refresh,tip:tip,tipText:tipText};
+ PB.Minimal={set:set,text:text,refresh:refresh,tip:tip,tipText:tipText,tipSeen:function(k){return !!seen[k];},markTip:mark};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })(window);
