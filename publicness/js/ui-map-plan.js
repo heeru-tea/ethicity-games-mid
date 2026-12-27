@@ -177,7 +177,8 @@
     // 인물 얼굴 자리는 지도 네트워크층이 이름표보다 먼저 정한다(net.facePos) — 이름표·번호 원·노선 선과 겹치지 않게. 층이 없을 때만 아래 방식
     /* 2026-11-02 재검증 P1-5 ④: 얼굴을 먼저 옮기고 노선 손잡이를 놓는다 — 손잡이는 얼굴 자리를 피하는데, 예전엔 옛 얼굴 자리로 한 번 놓였다가
      * 150ms 뒤 다시 옮겨 가서 그 사이 자리를 잡은 단계 배너 밑으로 들어갔다(2D 1148·3D 1440 2단계 route-bus-1) */
-    if(app().net){PB.Demand.residents(app().s.config,app().s.phase).forEach(function(rd){var el=document.querySelector('#resident-map-'+rd.id),q=app().net.facePos(rd.id);if(el&&q){el.style.left=q.x+'px';el.style.top=q.y+'px';}});positionBadges();}
+    if(PB.Ride&&PB.Ride.movesFaces()){layer.classList.add('is-moving');positionBadges();}/* 3D 운행: 얼굴이 그 사람을 따라다닌다(js/ui-ride.js) */
+    else if(app().net){PB.Demand.residents(app().s.config,app().s.phase).forEach(function(rd){var el=document.querySelector('#resident-map-'+rd.id),q=app().net.facePos(rd.id);if(el&&q){el.style.left=q.x+'px';el.style.top=q.y+'px';}});positionBadges();}
     else{
     positionBadges();
     var taken=(app().net?app().net.rects():[]).concat([].map.call(document.querySelectorAll('#route-buses .route-bus:not([hidden])'),function(b){var r=b.getBoundingClientRect(),s=document.querySelector('#stage').getBoundingClientRect();return {x:r.left-s.left,y:r.top-s.top,w:r.width,h:r.height};})),F=40;
@@ -315,7 +316,7 @@
     var x=button('plan-ai-close','×',function(){closeAi();});x.setAttribute('aria-label','AI 제안 닫기');x.classList.add('btn-ghost','ai-close');head.appendChild(x);pop.appendChild(head);
     var body=App.el('div',{'class':'ai-pop-body'});body.appendChild(tools);pop.appendChild(body);
     var acts=tools.querySelector('#rec-card .row-actions');if(acts){acts.classList.add('ai-pop-actions');pop.appendChild(acts);}
-    document.querySelector('#screen-game').appendChild(pop);document.body.classList.toggle('ai-open',!!state.ai);
+    document.querySelector('#screen-game').appendChild(pop);document.body.classList.toggle('ai-open',!!state.ai);if(state.ai&&PB.Town)root.setTimeout(PB.Town.aiButton,0);
     // 좁은 화면 시트는 지도 아래 빈 곳만큼만 올라온다(제안 노선이 시트에 덜 가리게). 자리가 260px보다 적으면 CSS 기본(화면 46%)
     if(state.ai&&root.innerWidth<960)root.requestAnimationFrame(function(){var sb=document.querySelector('#stage').getBoundingClientRect().bottom,room=Math.floor(root.innerHeight-sb-8);pop.style.maxHeight=room>=260?room+'px':'';});
     if(state.ai)root.requestAnimationFrame(placeAi);

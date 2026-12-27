@@ -369,6 +369,7 @@
       }));
       v.setWaiting({});
     }
+    if (PB.Town) PB.Town.sync(App, opts); /* 2026-12-27 오늘 나설 사람들(js/ui-town.js) */
   };
   function nodeXY(id) { var n = (App.s ? App.s.config : cfg).nodes.filter(function (x) { return x.id === id; })[0]; return { x: n.x, y: n.y }; }
   App.nodeXY = nodeXY;
@@ -553,7 +554,12 @@
   App.sfx = function (kind) {
     if (!App.sound) return;
     try {
-      if (kind === 'resident') { tone(784, 0, 0.16, 0.07, 'triangle'); tone(1047, 0.09, 0.2, 0.07, 'triangle'); }
+      /* 2026-12-27 살아 있는 마을: 새로 이어진 사람(link)·하루 끝 불빛(night)·아침 새(bird)·밤 풀벌레(cricket) — 모두 작게 */
+      if (kind === 'link') [523, 659, 784].forEach(function (f, i) { tone(f, i * 0.07, 0.22, 0.05, 'triangle'); });
+      else if (kind === 'night') [262, 330, 392, 523, 659].forEach(function (f, i) { tone(f, i * 0.16, 2.6, 0.045); });
+      else if (kind === 'bird') { var bf = 2300 + Math.random() * 900; [0, 0.09, 0.2].forEach(function (d, i) { tone(bf + (i % 2 ? 260 : 0), d, 0.07, 0.012); }); }
+      else if (kind === 'cricket') for (var ci = 0; ci < 6; ci++) tone(4300, ci * 0.055, 0.03, 0.007);
+      else if (kind === 'resident') { tone(784, 0, 0.16, 0.07, 'triangle'); tone(1047, 0.09, 0.2, 0.07, 'triangle'); }
       else tone(1175, 0, 0.07, 0.035, 'triangle');
     } catch (e) { /* 소리 없이 계속 */ }
   };
@@ -576,7 +582,7 @@
     /* 2026-11-12 사용자 지시: 시작 화면의 ‘버스 2대, 첫 운행 예정 이동 N건.’ 줄(#hook-1)은 지웠다 — hookLines[0]은 다른 곳에서 쓰지 않는다 */
     $('#hook-2').textContent = lines[1];
 
-    var controls={onCamera:function(){if(App.net)App.net.redraw();},onNode:onNode,canEdit:function(){return App.s&&App.s.stage==='plan';},onLink:function(a,b){if(App.onLink)App.onLink(a,b);},onRoute:function(n,i){if(App.onRouteClick)App.onRouteClick(n,i);},onRouteDouble:function(n,i){if(App.onRouteDouble)App.onRouteDouble(n,i);},
+    var controls={onCamera:function(){if(App.net)App.net.redraw();if(PB.Town)PB.Town.redraw();},onNode:onNode,canEdit:function(){return App.s&&App.s.stage==='plan';},onLink:function(a,b){if(App.onLink)App.onLink(a,b);},onRoute:function(n,i){if(App.onRouteClick)App.onRouteClick(n,i);},onRouteDouble:function(n,i){if(App.onRouteDouble)App.onRouteDouble(n,i);},
       // 지도 위 시계 영역 — 2D 지도는 이 영역 밑에 정류장이 깔리지 않도록 화면을 비켜 그린다
       reserved:function(){return [];}};
     App.map2d = PB.Map2D.create($('#stage-svg'), controls);

@@ -1,0 +1,109 @@
+/* 살아 있는 마을(2026-12-27) — 동행 카메라·밤의 마을·오늘 나설 사람 */
+.ride-view { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.ride-view[hidden], .ride-open[hidden] { display: none; }
+body.rail .ride-view:not(.is-full) { grid-column: 2; grid-row: 4 / 7; align-self: stretch; }
+body.rail[data-screen="run"].run-drawer .ride-view:not(.is-full), body.rail.minimal-emergency .ride-view:not(.is-full) { display: none; }
+body:not([data-screen="run"]) .ride-view, body:not([data-screen="run"]) .ride-open { display: none; }
+.ride-frame { position: relative; flex: 0 1 auto; aspect-ratio: 4 / 3; max-height: calc(100% - 52px); min-height: 0; border-radius: 16px; overflow: hidden; background: #22304A; cursor: pointer; }
+.ride-canvas { display: block; width: 100%; height: 100%; }
+.ride-frame::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(23, 35, 53, .22); }
+.ride-tools { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; }
+.ride-btn, .ride-open { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 12px; background: rgba(18, 26, 42, .72); color: #fff; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.ride-btn:hover, .ride-open:hover { background: rgba(18, 26, 42, .9); }
+.ride-btn:focus-visible, .ride-open:focus-visible, .ride-chip:focus-visible { outline: 3px solid var(--sem-action); outline-offset: 2px; }
+.ride-ico { display: inline-flex; }
+.ride-open { position: absolute; right: 10px; bottom: 10px; z-index: 12; min-height: 44px; }
+.ride-caption { position: absolute; left: 8px; right: 8px; bottom: 8px; margin: 0; padding: 8px 12px; border-radius: 12px; background: rgba(18, 26, 42, .74); color: #fff; font-size: 16px; line-height: 1.4; display: flex; flex-wrap: wrap; gap: 0 8px; word-break: keep-all; pointer-events: none; }
+.ride-caption b { font-weight: 800; }
+.ride-caption.is-long { background: rgba(146, 38, 28, .86); }
+.ride-people { display: flex; flex-wrap: wrap; gap: 4px; }
+.ride-chip { flex: none; width: 44px; height: 44px; padding: 0; border: 2px solid var(--border); border-radius: 50%; background: #fff; overflow: hidden; cursor: pointer; font: inherit; font-size: 14px; font-weight: 700; color: var(--text); }
+.ride-chip.is-auto { width: auto; padding: 0 9px; border-radius: 22px; }
+.ride-chip img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ride-chip.is-now { border-color: var(--text); }
+.ride-chip[aria-pressed="true"] { border-color: var(--sem-action); box-shadow: 0 0 0 2px var(--sem-action); }
+
+/* 크게 보기: 지도 전체. 지도 위 표시(노선·이름표·얼굴)는 그동안 숨긴다 */
+.ride-view.is-full { position: absolute; inset: 0; z-index: 30; pointer-events: none; }
+.ride-view.is-full .ride-frame { position: absolute; inset: 0; aspect-ratio: auto; max-height: none; background: none; border-radius: inherit; pointer-events: auto; cursor: default; }
+.ride-view.is-full .ride-frame::before { content: ''; position: absolute; inset: 0; pointer-events: none; backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, transparent 20%, transparent 80%, #000 100%); mask-image: linear-gradient(to bottom, #000 0, transparent 20%, transparent 80%, #000 100%); }
+.ride-view.is-full .ride-frame::after { box-shadow: inset 0 0 120px rgba(10, 16, 32, .42); }
+.ride-view.is-full .ride-caption { left: 50%; right: auto; bottom: 20px; transform: translateX(-50%); padding: 12px 22px; border-radius: 16px; font-size: clamp(17px, 1.7vw, 24px); max-width: min(92%, 760px); width: max-content; }
+.ride-view.is-full .ride-people { position: absolute; left: 12px; top: 12px; pointer-events: auto; max-width: calc(100% - 190px); }
+/* 휴대폰: 얼굴은 아래 한 줄, 안내는 그 위 */
+body.phone-p .ride-view.is-full .ride-people, body.phone-l .ride-view.is-full .ride-people { left: 8px; right: 8px; top: auto; bottom: 8px; max-width: none; flex-wrap: nowrap; justify-content: center; }
+body.phone-p .ride-view.is-full .ride-caption, body.phone-l .ride-view.is-full .ride-caption { bottom: 60px; padding: 8px 14px; font-size: 17px; width: max-content; }
+#stage.ride-on #net-layer, #stage.ride-on #map-people, #stage.ride-on #stage-overlay, #stage.ride-on #minimal-signals, #stage.ride-on .bus-canvas, #stage.ride-on .labels-3d, #stage.ride-on #person-path { visibility: hidden !important; }
+body[data-screen="run"] #stage.ride-on #stage-3d canvas.bg-canvas { filter: none; }
+#stage.ride-on::before { display: none; }
+
+/* 3D 운행 중 지도 얼굴은 그 사람을 따라다닌다 */
+body[data-screen="run"] #map-people.is-moving .map-person { width: 32px; height: 32px; min-width: 0; min-height: 0; }
+body[data-screen="run"] #map-people .map-person.is-inside { opacity: .82; }
+
+/* 밤의 마을 */
+.night-finale { position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; padding: 0 20px 28px; text-align: center; color: #fff; cursor: pointer; word-break: keep-all;
+  background: linear-gradient(to bottom, rgba(8, 12, 32, 0) 38%, rgba(8, 12, 32, .82) 100%); animation: night-in .9s ease-out both; }
+.night-finale p { margin: 0; }
+.night-clock { font-size: 18px; font-weight: 700; color: #BFCBF5; font-variant-numeric: tabular-nums; }
+.night-count { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 22px; font-size: clamp(26px, 3.6vw, 48px); font-weight: 800; line-height: 1.25; }
+.night-count b { color: #FFD27A; font-weight: 800; }
+.night-count span { color: #A9B6DE; }
+.night-note { font-size: clamp(16px, 1.5vw, 21px); line-height: 1.6; }
+.night-skip { margin-top: 6px !important; font-size: 15px; color: #BFCBF5; }
+#stage.is-night #stage-overlay, #stage.is-night #map-people, #stage.is-night #minimal-signals { opacity: 0; transition: opacity .5s; }
+@keyframes night-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .night-finale { animation: none; } }
+
+/* 저녁·밤 지도 색: 낮에는 노선이 먼저 보이게 바탕을 눌러 두지만(style.css), 어두워지면 대비를 살려 불빛이 보이게 */
+body[data-screen="run"] #stage-3d canvas.bg-canvas { transition: filter 1.2s linear; }
+body[data-screen="run"] .stage[data-daylight="dusk"] #stage-3d canvas.bg-canvas, body[data-screen="run"] .stage[data-daylight="dawn"] #stage-3d canvas.bg-canvas { filter: saturate(.85) contrast(.96) brightness(1.04); }
+body[data-screen="run"] .stage[data-daylight="night"] #stage-3d canvas.bg-canvas { filter: saturate(1.1) contrast(1.08) brightness(1); }
+body[data-screen="run"] .stage[data-daylight="night"]:has(.bg-canvas)::before { background: none; }
+#stage.is-night .labels-3d, #stage.is-night #net-layer .net-labels, #stage.is-night #net-layer .net-label { opacity: .35; transition: opacity .6s; }
+
+/* 계획 화면: 노선이 이어진 사람 */
+.town-card { display: none; }
+/* 정책 선택 카드(3·4단계)와 같은 칸을 쓴다 — 그 카드가 있으면 비켜 준다 */
+body.rail[data-screen="plan"]:not(.ai-open):not(.plan-text-open):not(:has(.fair-card, .fair-required)) .town-card { display: block; grid-area: slot; align-self: start; min-height: 0; max-height: 100%; overflow: hidden auto; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: #fff; word-break: keep-all; }
+.town-card h2 { margin: 0; font-size: 15px; font-weight: 700; color: var(--text); }
+.town-count { margin: 2px 0 6px; font-size: 18px; color: var(--text-mute); font-variant-numeric: tabular-nums; }
+.town-count b { font-size: 30px; font-weight: 800; line-height: 1.1; color: var(--text); }
+.town-bar { height: 10px; border-radius: 5px; background: #DDE1E7; overflow: hidden; }
+.town-bar i { display: block; height: 100%; border-radius: 5px; background: var(--sem-action); transition: width .5s cubic-bezier(.2, .8, .3, 1); }
+.town-sub { margin: 10px 0 4px; font-size: 14px; color: var(--text-mute); }
+.town-card .note { margin: 8px 0 0; font-size: 14px; }
+.town-rows { display: grid; gap: 4px; }
+.town-row { display: flex; justify-content: space-between; align-items: center; min-height: 40px; padding: 4px 12px; border: 1px solid var(--border); border-radius: 10px; background: #fff; font: inherit; font-size: 15px; color: var(--text); cursor: pointer; text-align: left; }
+.town-row:hover { background: #F4F6F9; }
+.town-row b { font-weight: 800; color: #B3261E; font-variant-numeric: tabular-nums; }
+.town-row[aria-pressed="true"] { border-color: var(--sem-action); box-shadow: 0 0 0 1px var(--sem-action); }
+.town-row:focus-visible { outline: 3px solid var(--sem-action); outline-offset: 1px; }
+#desire-lines { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 12; pointer-events: none; overflow: visible; }
+.desire, .desire-halo { fill: none; stroke-linecap: round; }
+.desire-halo { stroke: rgba(255, 255, 255, .85); }
+.desire.is-ok { stroke: #1A1D24; }
+.desire.is-cut { stroke: #C62B20; stroke-dasharray: 2 13; }
+.desire-tag rect { fill: #1A1D24; } .desire-tag.is-cut rect { fill: #C62B20; }
+.desire-tag text { fill: #fff; font-size: 14px; font-weight: 800; }
+
+/* AI의 눈 */
+.ai-eyes-btn { width: 100%; margin-bottom: 10px; }
+.ai-eyes { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: #0F2C40; color: #DFF6FF; font-size: 15px; line-height: 1.55; word-break: keep-all; }
+body[data-screen="plan"] #stage.ai-eyes-on #stage-3d canvas.bg-canvas { filter: grayscale(.95) sepia(.55) hue-rotate(158deg) saturate(1.5) brightness(.55) contrast(1.15); }
+#stage-3d canvas.bg-canvas { transition: filter .5s; }
+
+/* 밤 지도 */
+.night-map { margin: 0; border-radius: 16px; overflow: hidden; background: #0B1032; color: #EEF1FF; }
+.night-map canvas { display: block; width: 100%; height: auto; }
+.night-map figcaption { display: flex; flex-wrap: wrap; gap: 2px 14px; padding: 10px 16px 14px; font-size: 16px; line-height: 1.5; word-break: keep-all; background: #1D2350; }
+.night-map .lit { color: #FFD27A; } .night-map .off { color: #B8C4EE; }
+.result-hero { display: grid; gap: 12px; }
+@media (min-width: 900px) { .result-hero { grid-template-columns: minmax(0, 1fr) minmax(210px, .42fr); } .result-hero .night-map { grid-column: 1; grid-row: 1; } .result-hero .result-big { grid-column: 2; grid-row: 1; grid-template-columns: 1fr; } .result-hero .result-stat { align-content: center; } }
+.night-gallery { margin: 24px 0; }
+.night-list { list-style: none; margin: 12px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 12px; }
+.night-list li { border-radius: 14px; overflow: hidden; background: #0B1032; }
+.night-list p { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 0; padding: 8px 14px 10px; font-size: 16px; line-height: 1.5; color: #EEF1FF; background: #1D2350; }
+.night-list .lit { color: #FFD27A; } .night-list .off { color: #B8C4EE; }
+.night-list canvas { display: block; width: 100%; height: auto; }

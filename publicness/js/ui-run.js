@@ -142,6 +142,7 @@
     root.clearInterval(R.timer);
     if (R.raf) root.cancelAnimationFrame(R.raf);
     R.done = true;
+    if (PB.Ride) PB.Ride.stop();
     /* 2026-11-12 랜덤 검토 9번: 운행이 끝나면 상태 줄 문장(예: ‘11:00 · 이제 15:00까지…’)과 11:00 물음 창을 지운다 — 다음 계획 화면(05:00)에 남지 않게 */
     var sbt = document.getElementById('run-statusbar-text'); if (sbt) sbt.textContent = ''; var ask = document.getElementById('skip-fix-ask'); if (ask) ask.remove();
     document.querySelectorAll('#stage-overlay .bubble').forEach(function (b) { b.remove(); });
@@ -159,7 +160,7 @@
     var App = app(), cp = nextCheckpoint();
     /* 2026-11-11 플레이테스트 6: 노선을 고칠 수 있게 되는 11:00에는 어떤 배속이든 한 번 멈춰서 알린다(2×로는 4초쯤만 열려 있었다). 테스트용 빠른 재생(__pbFast)은 서지 않는다 */
     var stopAt = P.nextStop(R.tf, { mode: R.mode, notables: R.stops, checkpoint: cp, must: root.__pbFast ? null : R.fixAt });
-    var tf = Math.min(W, P.advance(R.tf, Math.min(dt, 250), R.mode === 'next' ? P.NEXT : R.speed, App.msPerMinute(), cp, R.slow));
+    var tf = Math.min(W, P.advance(R.tf, Math.min(dt, 250) * (PB.Ride && R.mode !== 'next' ? PB.Ride.pace() : 1), R.mode === 'next' ? P.NEXT : R.speed, App.msPerMinute(), cp, R.slow));
     var reached = stopAt && tf >= stopAt.t;
     if (reached) tf = stopAt.t;
     R.tf = tf;
@@ -185,10 +186,13 @@
       clearAlerts();
       var st = $('#run-status');
       if (st) st.textContent = '운행이 끝났어요.';
-      root.setTimeout(function () {
+      var toResult = function () {
+        if (!R || R.done) return;
         stop();
         if (App.s === R.s && App.s.stage === 'run') { PB.Session.finishRun(App.s); App.go('result'); }
-      }, root.__pbFast ? 30 : 1000);
+      };
+      /* 2026-12-27 밤의 마을: 3D에서는 23:00의 불빛을 잠깐 보여 준 뒤 결과로(누르면 바로) */
+      if (!(PB.Ride && PB.Ride.finale(App, R, toResult))) root.setTimeout(toResult, root.__pbFast ? 30 : 1000);
     }
   }
 
@@ -581,6 +585,7 @@
       var a = App.nodeXY(pos.from), c = App.nodeXY(pos.to), lane = v.laneOffset ? v.laneOffset(pos.from, pos.to, num) : { dx: 0, dy: 0 };
       return { id: tl.busId, x: a.x + (c.x - a.x) * pos.f, y: a.y + (c.y - a.y) * pos.f, dx: lane.dx, dy: lane.dy, color: color, num: num, riders: counts[tl.busId], names: names[tl.busId] || [], express: cfg.challengeApplied && tl.busId === 7, regional: cfg.challengeApplied && tl.busId === 9 };
     }));
+    if (PB.Ride) PB.Ride.tick(App, R, t); // 살아 있는 마을(2026-12-27): 사람·빛·동행 카메라 — 보여 주기만
   }
 
   // ‘지금 운행 상황’ — 그 분까지의 로그로 센다(엔진이 이미 계산한 결과를 시간순으로 보여 줄 뿐)
@@ -685,6 +690,7 @@
       if (R.hold && R.pendingEmergency == null) { release(); setStatus('운행 중 · ' + speed + '배속'); }
       else if (R.pendingEmergency != null) setStatus('노선 고치기를 마치면 ' + speed + '배속으로 이어져요.');
       else if (R.paused) setStatus('일시정지 중 · 재개하면 ' + speed + '배속으로 이어져요.');
+      else setStatus('운행 중 · ' + speed + '배속');
     }
     syncControls();
   }

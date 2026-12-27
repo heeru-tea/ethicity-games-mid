@@ -207,7 +207,9 @@
   [['도착률',PB.Metrics.fmtRate(m.arrivalRate),m.N+'건 중 '+m.arrived+'건','result-stat-arrival'],['이번 단계 수지',(k.total>0?'+':'')+App.won(k.total),'누적 잔액 '+App.won(S.balance(s)),'result-stat-profit']].forEach(function(r){
    var c=el('div',{'class':'result-stat',id:r[3]});c.appendChild(el('span',{'class':'stat-label'},r[0]));var v=c.appendChild(el('strong',{'class':'stat-value'},r[1]));c.appendChild(el('span',{'class':'stat-sub'},r[2]));
    if(r[3]==='result-stat-profit'&&k.total<0)v.classList.add('negative');big.appendChild(c);});
-  head.appendChild(big);
+  /* 2026-12-27 밤 지도(js/night-map.js): 큰 숫자 옆에 이번 단계의 밤 한 장 */
+  var night=PB.NightMap?PB.NightMap.figure(App,s,h):null;
+  if(night){var hero=el('div',{'class':'result-hero'});hero.appendChild(big);hero.appendChild(night);head.appendChild(hero);}else head.appendChild(big);
   var cmp=compareLines(App,s,h);if(cmp){var cbox=el('div',{id:'result-rerun','class':'result-rerun'});cbox.appendChild(el('p',{id:'result-rerun-numbers'},cmp.numbers));cbox.appendChild(el('p',{id:'result-rerun-plan','class':'note'},cmp.plan));head.appendChild(cbox);}
 
   /* 2026-11-06 P0-1: 다음 행동 제안의 첫 줄은 접힌 기록 밖에도(같은 문장) */

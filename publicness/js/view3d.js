@@ -47,7 +47,7 @@
 
     var scene = new T.Scene();
     var camera = new T.OrthographicCamera(-50, 50, 30, -30, 1, 1000);
-    scene.add(new T.HemisphereLight(0xffffff, 0xb3aa9e, 0.85));
+    var hemi = new T.HemisphereLight(0xffffff, 0xb3aa9e, 0.85); scene.add(hemi);
     var sun = new T.DirectionalLight(0xffffff, 0.55);
     sun.position.set(-40, 80, 50);
     sun.castShadow = true;
@@ -57,8 +57,9 @@
 
     var groups = { world: new T.Group(), routes: new T.Group(), buses: new T.Group(), people: new T.Group() };
     var busScene = new T.Scene();
-    busScene.add(new T.HemisphereLight(0xffffff, 0xb3aa9e, 0.85)); var busSun = new T.DirectionalLight(0xffffff, 0.55); busSun.position.set(-40, 80, 50); busScene.add(busSun);
+    var busHemi = new T.HemisphereLight(0xffffff, 0xb3aa9e, 0.85); busScene.add(busHemi); var busSun = new T.DirectionalLight(0xffffff, 0.55); busSun.position.set(-40, 80, 50); busScene.add(busSun);
     Object.keys(groups).forEach(function (k) { (k === 'buses' && busRenderer ? busScene : scene).add(groups[k]); });
+    var world = null; // 살아 있는 마을(js/world.js, 2026-12-27) — 사람·나무·빛·동행 카메라. 없으면(파일 없음·실패) 예전 화면 그대로
     var nodes = {}, stops = {}, hits = [], zoneGroups = {}, routeSegs = {}, busMesh = {}, lastBus = {};
     var labelEls = { stop: {}, wait: {}, bus: {} }, drivingSegments = null, drivingRoadKey = '';
     var frameBox = null, fullBox = null, animateNext = false, camAnim = null, reduced = false, dirty = true, bounds = null, board = null, rising = null, prevIds = null, waitingNow = {}, currentRoutes = [];
@@ -325,7 +326,7 @@
       sc.onload = function () {
         var g = zoneGroups[id]; if (!g || g.userData.model) return;
         while (g.children.length) g.remove(g.children[0]);
-        buildZone(id, g); dirty = true;
+        buildZone(id, g); if (world) world.zoneChanged(id); dirty = true;
       };
       document.head.appendChild(sc);
     });
@@ -480,7 +481,7 @@
       });
       // 새로 생긴 생활권은 솟아오르며 등장(움직임 줄이기면 바로)
       if (prevIds) ids.forEach(function (id) {
-        if (prevIds.indexOf(id) < 0 && !reduced) { zoneGroups[id].scale.y = 0.02; rising = { id: id, t0: root.performance.now() }; }
+        if (prevIds.indexOf(id) < 0 && !reduced) { zoneGroups[id].scale.y = 0.02; (rising = rising || []).push({ id: id, t0: root.performance.now() }); } /* 여럿이 한꺼번에 생겨도 모두 끝까지 솟는다(2026-12-27: 마지막 하나만 기억해 나머지가 납작하게 남던 버그) */
       });
       prevIds = ids.slice();
       labels.innerHTML = ''; labelEls = { stop: {}, wait: {}, bus: {} };
@@ -489,7 +490,8 @@
         if (ld) { var c = document.createElement('span'); c.className = 'stop-load'; c.textContent = ld.tier==='high'?'● ● ●':ld.tier==='mid'?'● ●':'●'; c.title = '출발·도착 '+ld.count+'건'; l.appendChild(c); }
         labels.appendChild(l); labelEls.stop[id] = l;
       });
-      if (currentRoutes.length) setRoutes(currentRoutes);
+      if (world) world.sceneBuilt(sceneDef, nodes, stops, zoneGroups, bounds);
+      if (currentRoutes.length) setRoutes(currentRoutes); else if (world) world.roadsBuilt([], []);
       fit(); dirty = true;
     }
 
@@ -540,6 +542,7 @@
           Object.keys(zoneGroups).map(function(key){var q=zoneGroups[key].position;return {x:q.x/K,y:q.z/K};}));
         stop.group.position.set(best.x*K,0,best.y*K);
       });
+      if (world) world.roadsBuilt(Object.keys(edges).map(function(k){return edges[k];}), routes);
     }
 
     function setDrivingSegments(segments) {
@@ -673,6 +676,7 @@
           count.style.setProperty('--fill',Math.min(100,Math.round(b.riders/cap*100))+'%');count.title=(b.names&&b.names.length?b.names.join('·')+' 포함 ':'')+b.riders+'/'+cap+'명';labelEls.bus[b.id].appendChild(count);}
         labelEls.bus[b.id].setAttribute('aria-label',(root.PB&&root.PB.Names?root.PB.Names.bus(b.id,null,b.num):b.id+'호차')+(b.regional?' 광역 · 정원 24명':b.express?' 직행 · 정원 18명':'')+' · 탑승 '+(b.riders||0)+'명');
       });
+      if (world) world.buses(busMesh, list);
       Object.keys(busMesh).forEach(function (id) { if (!seen[id]) { busMesh[id].visible = false; if (labelEls.bus[id]) {labelEls.bus[id].remove();delete labelEls.bus[id];} } else if (labelEls.bus[id]) labelEls.bus[id].style.display = ''; });
       dirty = true;
     }
@@ -688,7 +692,7 @@
         var n = waitingNow[id];
         if (!n || !nodes[id]) return;
         var p = stops[id] ? stops[id].group.position : wp(id);
-        for (var i = 0; i < Math.min(n, 12); i++) {
+        for (var i = 0; i < (world ? 0 : Math.min(n, 12)); i++) { // 사람은 world.js가 한 명씩 그린다(같은 대기 기준)
           var m = new T.Mesh(personGeo, mat(C.people));
           m.position.set(p.x + 2.4 + (i % 4) * 0.75, 0.5, p.z - 2.2 + Math.floor(i / 4) * 0.75);
           m.castShadow = true;
@@ -796,10 +800,14 @@
         if (k >= 1) camAnim = null; dirty = true; if (opts.onCamera) opts.onCamera();
       }
       if (rising) {
-        var f = Math.min(1, (now - rising.t0) / 800);
-        if (zoneGroups[rising.id]) zoneGroups[rising.id].scale.y = 0.02 + 0.98 * (1 - Math.pow(1 - f, 3));
+        rising = rising.filter(function (r) {
+          var f = Math.min(1, (now - r.t0) / 800);
+          if (zoneGroups[r.id]) zoneGroups[r.id].scale.y = 0.02 + 0.98 * (1 - Math.pow(1 - f, 3));
+          if (f >= 1 && world) world.zoneChanged(r.id);
+          return f < 1;
+        });
         dirty = true;
-        if (f >= 1) rising = null;
+        if (!rising.length) rising = null;
       }
       Object.keys(stops).forEach(function (id) {
         var s = stops[id];
@@ -809,6 +817,7 @@
         if (f >= 1) s.flashT0 = null;
         dirty = true;
       });
+      if (world && container.offsetParent !== null) { if (world.frame(now)) dirty = true; if (world.riding()) { dirty = false; return; } }
       if (dirty && container.offsetParent !== null) {
         renderer.render(scene, camera);
         if (busRenderer) busRenderer.render(busScene, camera);
@@ -820,10 +829,15 @@
     root.setInterval(frame, 100);
 
     if (root.ResizeObserver) new root.ResizeObserver(function () { fit(); frame(); }).observe(container);
+    if (root.PB.World && busRenderer) try {
+      world = root.PB.World.create({ T: T, K: K, scene: scene, busScene: busScene, camera: camera, renderer: renderer, busRenderer: busRenderer, sun: sun, hemi: hemi, busSun: busSun, busHemi: busHemi, groups: groups,
+        container: container, wp: wp, toScreen: toScreen, reduced: function () { return reduced; }, touch: function () { dirty = true; } });
+    } catch (e) { world = null; if (root.console) root.console.warn('living world off', e); }
 
     root.PB.RoutePointer.attach(renderer.domElement,function(x,y,po){return root.PB.RoutePointer.pick(renderer.domElement,project,nodes,currentRoutes,x,y,function(a,b,num){var o=laneWorld(a,b,num);return{x:o.x/K,y:o.z/K};},po);},opts);
 
     return {
+      world: world,
       kind: '3d', ok: true, setScene: setScene, setRoutes: setRoutes, setSelectable: setSelectable, setSelected: setSelected,
       zoneInfo: function () { return Object.keys(zoneGroups).map(function (id) { return { id: id, model: !!zoneGroups[id].userData.model, offset: {x:zoneGroups[id].position.x-wp(id).x,z:zoneGroups[id].position.z-wp(id).z} }; }); },
       busInfo: function () { return Object.keys(busMesh).filter(function (id) { return busMesh[id].visible; }).map(function (id) { var u = busMesh[id].userData; return { id: Number(id), model: !!u.model, color: u.color || null }; }); },
