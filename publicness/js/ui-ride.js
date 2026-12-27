@@ -62,7 +62,7 @@
     return b;
   }
   function openButton(App) {
-    var o = $('#ride-open'); if (o) return o; o = el('button', { type: 'button', id: 'ride-open', 'class': 'ride-open', onclick: function () { remember(true); if (where(App) === 'map') setFull(true); layout(App); } }); o.appendChild(icon(ICO.eye)); o.appendChild(el('span', null, '함께 타기')); return o;
+    var o = $('#ride-open'); if (o) return o; o = el('button', { type: 'button', id: 'ride-open', 'class': 'ride-open', onclick: function () { remember(true); if (where(App) === 'map') setFull(true); layout(App); again(); } }); o.appendChild(icon(ICO.eye)); o.appendChild(el('span', null, '함께 타기')); return o;
   }
   // 자리 잡기: 넓은 화면 = 오른쪽 칸(#screen-game 격자), 크게 = 지도 안(#stage)
   function layout(App) {
@@ -76,11 +76,14 @@
     st.layoutKey = side + '|' + full + '|' + on + '|' + hidden();
   }
   function chip(id, name) {
-    var b = el('button', { type: 'button', 'class': 'ride-chip' + (id === 'auto' ? ' is-auto' : ''), 'data-id': id, 'aria-label': id === 'auto' ? '자동으로 고르기' : name + '와 함께 가기', title: name, onclick: function () { choose(id); } });
+    var b = el('button', { type: 'button', 'class': 'ride-chip' + (id === 'auto' ? ' is-auto' : ''), 'data-id': id, 'aria-label': id === 'auto' ? '자동으로 고르기' : name + '와 함께 가기', title: name, onclick: function () { choose(id); again(); } });
     if (id === 'auto') b.textContent = name; else b.appendChild(el('img', { src: 'assets/art/portrait-' + id + '-calm.webp', alt: '' })); return b;
   }
   function choose(id) { want = id; if (st) { st.pick = id === 'auto' ? null : id; st.pickAt = 0; } }
-  function setFull(v) { v = !!v && canRide(); if (full === v) return; full = v; if (st) { layout(app()); if (app().net) app().net.redraw(); } var f = $('#ride-full'); if (f && f.offsetParent) f.focus({ preventScroll: true }); }
+  /* 멈춰 있는 동안(일시정지·11:00 멈춤)은 재생 틱이 없다 → 사람을 바꾸거나 크게·작게 하면 그 자리에서 한 번 다시 그린다 */
+  function again() { if (st && st.t != null && st.res && document.body.dataset.screen === 'run' && !$('#night-finale')) tick(app(), st.R, st.t); }
+  root.setInterval(function () { if (st && PB.Hud && PB.Hud.selected() !== hudPick) again(); }, 250);
+  function setFull(v) { v = !!v && canRide(); if (full === v) return; full = v; if (st) { layout(app()); if (app().net) app().net.redraw(); again(); } var f = $('#ride-full'); if (f && f.offsetParent) f.focus({ preventScroll: true }); }
 
   // 지금 이 사람의 한 줄
   function line(App, id, t) {
@@ -131,5 +134,5 @@
   }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && full && !document.querySelector('dialog[open]')) { e.stopPropagation(); setFull(false); } }, true);
 
-  PB.Ride = { tick: tick, stop: stop, pace: pace, finale: finale, setFull: setFull, choose: choose, movesFaces: movesFaces, state: function () { return { full: full, want: want, pick: st && st.pick, line: st && st.line, t: st && st.t }; } };
+  PB.Ride = { tick: tick, stop: stop, pace: pace, finale: finale, setFull: setFull, choose: function (id) { choose(id); again(); }, movesFaces: movesFaces, state: function () { return { full: full, want: want, pick: st && st.pick, line: st && st.line, t: st && st.t }; } };
 })(window);

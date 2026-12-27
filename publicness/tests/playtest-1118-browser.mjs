@@ -182,7 +182,7 @@ if (only.includes('p03')) {
   await page.locator('#fix-apply').click();
   const fixed = await page.evaluate(() => PB.App.s.midChanges.map((c) => ({ kind: c.kind, routeNum: c.routeNum, node: c.node, route: c.route.nodes.join('') })));
   assert.deepEqual(fixed, [{ kind: 'add', routeNum: 3, node: 'G', route: 'EHAG' }], '고치기 기록 ' + JSON.stringify(fixed) + ' ' + JSON.stringify(posOpts));
-  await page.evaluate(() => { window.__pbFast = true; }); await page.locator('#run-skip').click();
+  await page.locator('#run-skip').click(); await page.evaluate(() => { window.__pbFast = true; }); /* 2026-12-27: 빠른 재생을 먼저 켜면 누르기 전에 하루가 끝나기도 한다 */
   for (let i = 0; i < 40 && !(await page.evaluate(() => PB.App.s.stage === 'result')); i++) { if (await page.locator('#skip-fix-go').isVisible().catch(() => false)) await page.locator('#skip-fix-go').click(); await page.waitForTimeout(300); }
   await page.locator('li[data-resident="jun"] details.resident-card').waitFor({ state: 'attached', timeout: 30000 });
   const card = await page.evaluate(() => new Promise((ok) => { const d = document.querySelector('li[data-resident="jun"] details.resident-card'); d.open = true; setTimeout(() => { const cap = d.querySelector('.resident-minimap figcaption'), map = d.querySelector('.resident-minimap svg');

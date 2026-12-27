@@ -165,7 +165,7 @@
       peopleDirty = true; planAnim = now + 1000;
     }
     function setAi(ids) { ai = ids || null; peopleDirty = true; }
-    function setCrowd(cr, t, mw) { if (plan) { plan = null; ai = null; } crowd = cr; crowdT = t; maxWait = mw || maxWait; peopleDirty = true; if (!cr) { [bodyM, headM, hairM, eyeM, shadeM].forEach(function (m) { flush(m, 0); }); positions = {}; c.touch(); } }
+    function setCrowd(cr, t, mw) { if (plan) { plan = null; ai = null; } if (cr && !crowd && dropped === 1 && tier === 'low') { dropped = 2; slow = frames = lag = 0; setTier('high'); } crowd = cr; crowdT = t; maxWait = mw || maxWait; peopleDirty = true; if (!cr) { [bodyM, headM, hairM, eyeM, shadeM].forEach(function (m) { flush(m, 0); }); positions = {}; c.touch(); } }
 
     /* ── 창·불빛 ── */
     var CAM = new T.Vector3(0, Math.sin(55 * Math.PI / 180), Math.cos(55 * Math.PI / 180)), TILT = -55 * Math.PI / 180;
@@ -395,7 +395,7 @@
     function riding() { return !!(ride && !ride.canvas && crowd && tier !== 'low'); }
 
     /* ── 한 프레임 ── true = 지도를 다시 그려야 함 */
-    var last = 0, shadeAt = 0, ambientAt = 0, slow = 0, frames = 0;
+    var last = 0, shadeAt = 0, ambientAt = 0, slow = 0, frames = 0, lag = 0, dropped = 0;
     function frame(now) {
       var dt = now - last; last = now; if (!bounds) return false; var need = false, running = !!crowd;
       if (stepLight(dt)) need = true;
@@ -412,8 +412,8 @@
         if (!ride.canvas) { aim(ride.id, now); var sz = c.renderer.getSize(new T.Vector2()); renderRide(sz.x, sz.y); }
         else if (now - lastPip > 30 && ride.canvas.isConnected && ride.canvas.offsetParent) { lastPip = now; aim(ride.id, now); pip(); need = true; }
       }
-      // 계속 느리면(운행 중 60프레임 평균 90ms 넘음) 낮은 단계로 — 강제 지정(?fx=)이면 그대로
-      if (running && !fx && !document.hidden) { if (dt < 500) { slow += dt; frames++; } if (frames >= 60) { if (slow / frames > 90 && tier !== 'low') { setTier('low'); } slow = frames = 0; } }
+      // 계속 느리면(운행 중 60프레임 평균 90ms 넘음이 잇달아 두 번) 낮은 단계로. 잠깐 바빴던 것일 수 있어 다음 운행에서 한 번만 다시 켜 본다 — 강제 지정(?fx=)이면 그대로
+      if (running && !fx && !document.hidden) { if (dt < 500) { slow += dt; frames++; } if (frames >= 60) { lag = slow / frames > 90 ? lag + 1 : 0; if (lag >= 2 && tier !== 'low') { setTier('low'); dropped++; lag = 0; } slow = frames = 0; } }
       return need;
     }
     function pip() {
