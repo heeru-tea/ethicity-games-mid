@@ -66,7 +66,7 @@ body[data-screen="run"] .stage[data-daylight="night"]:has(.bg-canvas)::before { 
 /* 계획 화면: 노선이 이어진 사람 */
 .town-card { display: none; }
 /* 정책 선택 카드(3·4단계)와 같은 칸을 쓴다 — 그 카드가 있으면 비켜 준다 */
-body.rail[data-screen="plan"]:not(.ai-open):not(.plan-text-open):not(:has(.fair-card, .fair-required)) .town-card { display: block; grid-area: slot; align-self: start; min-height: 0; max-height: 100%; overflow: hidden auto; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: #fff; word-break: keep-all; }
+body.rail[data-screen="plan"]:not(.ai-open):not(.plan-text-open):not(:has(.fair-card, .fair-required)) .town-card { display: block; grid-area: slot; align-self: end; /* 아래 붙임: 위 알림 줄이 첫 클릭에 사라져도 누르던 줄이 제자리 */ min-height: 0; max-height: 100%; overflow: hidden auto; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: #fff; word-break: keep-all; }
 .town-card h2 { margin: 0; font-size: 15px; font-weight: 700; color: var(--text); }
 .town-count { margin: 2px 0 6px; font-size: 18px; color: var(--text-mute); font-variant-numeric: tabular-nums; }
 .town-count b { font-size: 30px; font-weight: 800; line-height: 1.1; color: var(--text); }

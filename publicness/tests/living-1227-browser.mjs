@@ -22,7 +22,7 @@ const go = (page, phase, empty) => page.evaluate(([PLAN, phase, empty]) => {
   put(empty ? [] : PLAN[phase - 1]); A.enterPlan(); document.querySelectorAll('dialog[open]').forEach((d) => d.close());
 }, [PLAN, phase, !!empty]);
 const depart = async (page) => { await page.locator('#btn-depart').click(); await page.waitForTimeout(300); if (await page.locator('#confirm-depart').evaluate((d) => d.open)) await page.locator('#confirm-yes').click(); await page.waitForFunction(() => document.body.dataset.screen === 'run'); };
-const until = (page, t) => page.waitForFunction((t) => { const b = document.querySelector('#run-pause'), r = PB.UI.runState(); if (b && b.getAttribute('aria-pressed') === 'true') b.click(); if (!r) return true; window.__pbFast = r.tf < t - 6; return r.tf >= t; }, t, { polling: 30 });
+const until = (page, t) => page.waitForFunction((t) => { const b = document.querySelector('#run-pause'), r = PB.UI.runState(); if (b && b.getAttribute('aria-pressed') === 'true') b.click(); if (!r) return true; window.__pbFast = r.tf < t - 55; /* 빠른 재생은 한 번에 50분까지 건너뛸 수 있다 */ if (!window.__pbFast && r.speed !== 2) document.querySelector('#speed-2').click(); return r.tf >= t; }, t, { polling: 'raf' });
 const over = (page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 const run = async (name, f) => { if (only.includes(name)) { console.log(name); try { await f(); } catch (e) { check(false, name + ' ' + e.message.split('\n')[0]); } } };
 
